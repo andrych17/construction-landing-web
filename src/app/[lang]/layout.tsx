@@ -6,6 +6,7 @@ import { LanguageProvider } from "@/context/LanguageContext";
 import { SiteContentProvider } from "@/context/SiteContentContext";
 import { getAllSiteContent } from "@/lib/content";
 import { LOCALES, type LangProps, type Locale } from "@/lib/locale";
+import { PLACE } from "@/lib/place";
 import { ICONS, OG_IMAGE, openGraph, pageAlternates, pageUrl, SITE, SITE_TITLE } from "@/lib/seo";
 
 /** Every page is prerendered once per language; anything else in the place of [lang] is a 404. */
@@ -243,6 +244,7 @@ export default async function RootLayout({ children, params }: LangProps & { chi
           <FloatingWhatsApp />
         </LanguageProvider>
       </SiteContentProvider>
+      <script dangerouslySetInnerHTML={{ __html: PLACE }} />
     </SiteDocument>
   );
 }

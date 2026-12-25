@@ -5,6 +5,7 @@ import NextLink from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
 import { barePath, LANG_COOKIE, localePath, type Locale } from '@/lib/locale';
+import { keepPlace } from '@/lib/place';
 
 /** next/link that keeps the visitor in their language: "/about" leads to "/en/about" on an English page. */
 export default function LocaleLink({ href, ...rest }: Omit<ComponentProps<typeof NextLink>, 'href'> & { href: string }) {
@@ -49,6 +50,7 @@ export function LanguageSwitch({ className }: { className: string }) {
                   document.cookie = `${LANG_COOKIE}=${to}; path=/; max-age=31536000; samesite=lax`;
                   event.currentTarget.search = window.location.search;
                   event.currentTarget.hash = window.location.hash;
+                  keepPlace(event);
                 }}
                 {...look}
               >
