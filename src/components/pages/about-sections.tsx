@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '@/components/navigation/LocaleLink';
 import { LuArrowUpRight, LuShieldCheck, LuAward, LuCheck, LuQuote } from 'react-icons/lu';
 import HeroMedia from '@/components/ui/HeroMedia';
 import FounderSvgPlaceholder from '@/components/ui/FounderSvgPlaceholder';

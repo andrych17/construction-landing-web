@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
+import Link, { LanguageSwitch } from './LocaleLink';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { LuPhone, LuX, LuArrowUpRight } from 'react-icons/lu';
@@ -9,12 +9,13 @@ import { FaInstagram, FaWhatsapp } from 'react-icons/fa';
 import ModernWwLogo from '@/components/ui/ModernWwLogo';
 import { useLanguage } from '@/context/LanguageContext';
 import { useSiteContent } from '@/context/SiteContentContext';
+import { barePath } from '@/lib/locale';
 
 export default function Navbar({ placement = 'fixed' }: { placement?: 'fixed' | 'absolute' }) {
-  const pathname = usePathname();
+  const pathname = barePath(usePathname());
   const [scrolled, setScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
-  const { lang, setLang, t } = useLanguage();
+  const { t } = useLanguage();
   const { contact: SITE_CONTACT, waLink } = useSiteContent();
 
   const navLinks = [
@@ -83,7 +84,7 @@ export default function Navbar({ placement = 'fixed' }: { placement?: 'fixed' | 
 
             {/* Center/Right Desktop Navigation Links */}
             <nav
-              aria-label="Navigasi Utama"
+              aria-label={t('Navigasi utama', 'Main navigation')}
               className="hidden lg:flex items-center gap-5 xl:gap-7 2xl:gap-10 font-mono text-xs tracking-[0.2em] 2xl:tracking-[0.25em] uppercase drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]"
             >
               {navLinks.map((link) => {
@@ -110,35 +111,7 @@ export default function Navbar({ placement = 'fixed' }: { placement?: 'fixed' | 
             {/* Right: Language Switcher, Sleek WhatsApp Dispatch & Minimalist Hamburger Button */}
             <div className="flex items-center gap-3 sm:gap-4 lg:gap-6">
               {/* Language Switcher ID / EN (Desktop & Tablet only; on mobile it is housed cleanly in the drawer menu) */}
-              <div
-                role="group"
-                aria-label="Language selector"
-                className="hidden sm:flex items-center border border-white/20 bg-black/40 px-2.5 py-1.5 font-mono text-xs tracking-wider"
-              >
-                <button
-                  type="button"
-                  onClick={() => setLang('id')}
-                  className={`px-1.5 py-0.5 transition-colors cursor-pointer ${
-                    lang === 'id' ? 'text-amber-400 font-bold' : 'text-neutral-400 hover:text-white'
-                  }`}
-                  aria-pressed={lang === 'id'}
-                  aria-label="Bahasa Indonesia"
-                >
-                  ID
-                </button>
-                <span className="text-white/20 select-none mx-0.5">/</span>
-                <button
-                  type="button"
-                  onClick={() => setLang('en')}
-                  className={`px-1.5 py-0.5 transition-colors cursor-pointer ${
-                    lang === 'en' ? 'text-amber-400 font-bold' : 'text-neutral-400 hover:text-white'
-                  }`}
-                  aria-pressed={lang === 'en'}
-                  aria-label="English"
-                >
-                  EN
-                </button>
-              </div>
+              <LanguageSwitch className="hidden sm:flex bg-black/40 px-2.5 py-1.5" />
 
               {SITE_CONTACT.whatsapp && (
               <a
@@ -157,7 +130,7 @@ export default function Navbar({ placement = 'fixed' }: { placement?: 'fixed' | 
                 type="button"
                 onClick={() => setIsOpen(true)}
                 className="lg:hidden group flex items-center gap-3 px-4 py-2 rounded-none border border-white/15 hover:border-white bg-black/40 hover:bg-white/10 transition-all duration-300 ease-expo cursor-pointer min-h-[42px] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-                aria-label="Buka menu navigasi"
+                aria-label={t('Buka menu navigasi', 'Open navigation menu')}
                 aria-expanded={isOpen}
               >
                 <span className="font-mono text-xs font-semibold tracking-[0.25em] text-neutral-200 group-hover:text-white uppercase">
@@ -194,33 +167,13 @@ export default function Navbar({ placement = 'fixed' }: { placement?: 'fixed' | 
               
               <div className="flex items-center gap-2.5 sm:gap-4 shrink-0">
                 {/* Language Switcher in Mobile Drawer */}
-                <div className="flex items-center border border-white/20 bg-white/5 px-2 py-1 sm:px-2.5 sm:py-1 font-mono text-xs tracking-wider">
-                  <button
-                    type="button"
-                    onClick={() => setLang('id')}
-                    className={`px-1.5 py-0.5 transition-colors cursor-pointer ${
-                      lang === 'id' ? 'text-amber-400 font-bold' : 'text-neutral-400 hover:text-white'
-                    }`}
-                  >
-                    ID
-                  </button>
-                  <span className="text-white/20 select-none mx-0.5">/</span>
-                  <button
-                    type="button"
-                    onClick={() => setLang('en')}
-                    className={`px-1.5 py-0.5 transition-colors cursor-pointer ${
-                      lang === 'en' ? 'text-amber-400 font-bold' : 'text-neutral-400 hover:text-white'
-                    }`}
-                  >
-                    EN
-                  </button>
-                </div>
+                <LanguageSwitch className="flex bg-white/5 px-2 py-1 sm:px-2.5" />
 
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
                   className="group flex items-center gap-1.5 sm:gap-2.5 px-3 sm:px-5 py-2 sm:py-2.5 rounded-none border border-white/20 hover:border-amber-400 text-white hover:text-amber-400 transition-colors font-mono text-xs tracking-widest cursor-pointer active:scale-[0.98]"
-                  aria-label="Close Navigation Menu"
+                  aria-label={t('Tutup menu navigasi', 'Close navigation menu')}
                 >
                   <LuX className="w-4 h-4 transition-transform group-hover:rotate-90" />
                   <span className="hidden xs:inline sm:inline">{t('TUTUP', 'CLOSE')}</span>

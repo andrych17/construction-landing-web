@@ -1,70 +1,28 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
-
-export type Language = 'id' | 'en';
+import React, { createContext, useContext, useState } from 'react';
+import type { Locale } from '@/lib/locale';
 
 interface LanguageContextType {
-  lang: Language;
-  setLang: (lang: Language) => void;
+  lang: Locale;
+  /** Only in the admin editor. On the site a language is an address, so switching is a link. */
+  setLang?: (lang: Locale) => void;
   t: (idText: string, enText: string) => string;
 }
 
-const LanguageContext = createContext<LanguageContextType>({
-  lang: 'id',
-  setLang: () => {},
-  t: (idText: string) => idText,
-});
+const translate = (lang: Locale) => (idText: string, enText: string) => (lang === 'en' ? enText : idText);
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  // Default adalah bahasa Indonesia ('id') sesuai kebutuhan user
-  const [lang, setLangState] = useState<Language>('id');
+const LanguageContext = createContext<LanguageContextType>({ lang: 'id', t: translate('id') });
 
-  useEffect(() => {
-    // Sinkronisasi dengan localStorage bila pengunjung pernah memilih bahasa
-    const saved = localStorage.getItem('ww_cons_lang') as Language | null;
-    if (saved === 'id' || saved === 'en') {
-      // Browser preference is only available after hydration.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setLangState(saved);
-      document.documentElement.lang = saved;
-    } else {
-      // No explicit choice yet: visitors outside Indonesia default to English. The country comes
-      // from the ww_geo cookie set by src/middleware.ts (Cloudflare CF-IPCountry).
-      const geo = document.cookie.match(/(?:^|;\s*)ww_geo=([A-Z][A-Z0-9])/)?.[1];
-      const auto: Language = geo && geo !== 'ID' ? 'en' : 'id';
-      if (auto === 'en') setLangState('en');
-      document.documentElement.lang = auto;
-    }
-  }, []);
-
-  const setLang = (newLang: Language) => {
-    setLangState(newLang);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('ww_cons_lang', newLang);
-      document.documentElement.lang = newLang;
-    }
-  };
-
-  const t = (idText: string, enText: string) => {
-    return lang === 'en' ? enText : idText;
-  };
-
-  return (
-    <LanguageContext.Provider value={{ lang, setLang, t }}>
-      {children}
-    </LanguageContext.Provider>
-  );
+/** Public pages: the language comes from the address (src/app/[lang]). */
+export function LanguageProvider({ lang, children }: { lang: Locale; children: React.ReactNode }) {
+  return <LanguageContext.Provider value={{ lang, t: translate(lang) }}>{children}</LanguageContext.Provider>;
 }
 
-export function useLanguage() {
-  const context = useContext(LanguageContext);
-  if (!context) {
-    return {
-      lang: 'id' as Language,
-      setLang: () => {},
-      t: (idText: string) => idText,
-    };
-  }
-  return context;
+/** Admin editor: shows the same sections, and its ID / EN switch must not navigate away from unsaved work. */
+export function EditorLanguageProvider({ children }: { children: React.ReactNode }) {
+  const [lang, setLang] = useState<Locale>('id');
+  return <LanguageContext.Provider value={{ lang, setLang, t: translate(lang) }}>{children}</LanguageContext.Provider>;
 }
+
+export const useLanguage = () => useContext(LanguageContext);

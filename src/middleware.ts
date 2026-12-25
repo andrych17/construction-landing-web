@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { jwtVerify } from 'jose';
 import { SESSION_COOKIE_NAME } from '@/lib/session-cookie';
 import { safeNextPath } from '@/lib/safe-next';
+import { LANG_COOKIE, routeLocale } from '@/lib/locale';
 
 // ponytail: Edge middleware can't touch Prisma/Postgres, so this only verifies
 // the JWT signature to gate the route. Route handlers still re-check the DB
@@ -19,32 +20,44 @@ async function hasValidSession(request: NextRequest): Promise<boolean> {
   }
 }
 
-// Visitor country from Cloudflare (CF-IPCountry), passed to the client as a cookie so the
-// static pages can default to English outside Indonesia (src/context/LanguageContext.tsx).
-// Crawlers get no cookie and keep the Indonesian default the pages are indexed in.
-const GEO_COOKIE = 'ww_geo';
-const BOT_UA = /bot|crawl|spider|slurp|facebookexternalhit|embedly|preview|lighthouse|inspectiontool|headless/i;
+// Visitor country from Cloudflare (CF-IPCountry). Outside Indonesia the Indonesian addresses lead to the
+// English ones (src/lib/locale.ts), unless the visitor picked a language. Crawlers are left alone: they
+// find both languages through hreflang.
+const BOT_UA = /bot|crawl|spider|slurp|facebookexternalhit|embedly|preview|lighthouse|inspectiontool|headless|googleother|externalagent|(claude|chatgpt|perplexity)-user/i;
 
-function withGeo(request: NextRequest, response: NextResponse): NextResponse {
+function visitorCountry(request: NextRequest): string | null {
   const country = request.headers.get('cf-ipcountry')?.toUpperCase() ?? '';
   // ISO 3166 alpha-2, plus Cloudflare's XX (unknown) and T1 (Tor): Indonesian is only for "ID".
-  if (!/^[A-Z][A-Z0-9]$/.test(country)) return response;
-  if (!request.headers.get('accept')?.includes('text/html')) return response;
-  if (BOT_UA.test(request.headers.get('user-agent') ?? '')) return response;
-  if (request.cookies.get(GEO_COOKIE)?.value === country) return response;
-  response.cookies.set(GEO_COOKIE, country, {
-    path: '/',
-    maxAge: 60 * 60 * 24 * 7,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+  if (!/^[A-Z][A-Z0-9]$/.test(country)) return null;
+  if (!request.headers.get('accept')?.includes('text/html')) return null;
+  if (BOT_UA.test(request.headers.get('user-agent') ?? '')) return null;
+  return country;
+}
+
+function publicPage(request: NextRequest): NextResponse {
+  const route = routeLocale({
+    path: request.nextUrl.pathname,
+    chosen: request.cookies.get(LANG_COOKIE)?.value,
+    country: visitorCountry(request),
+    inside: request.headers.get('sec-fetch-site') === 'same-origin',
   });
+  if (!route) return NextResponse.next();
+
+  const url = request.nextUrl.clone();
+  if ('rewrite' in route) {
+    url.pathname = route.rewrite;
+    return NextResponse.rewrite(url);
+  }
+  url.pathname = route.redirect;
+  const response = NextResponse.redirect(url, route.permanent ? 308 : 307);
+  response.headers.set('Cache-Control', 'private, no-store');
   return response;
 }
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isAuthRoute = pathname === '/login' || pathname === '/admin' || pathname.startsWith('/admin/');
-  if (!isAuthRoute) return withGeo(request, NextResponse.next());
+  if (!isAuthRoute) return publicPage(request);
 
   const loggedIn = await hasValidSession(request);
   const onLogin = pathname === '/login' || pathname === '/admin/login';
@@ -73,6 +86,6 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // Public pages (for the geo cookie) plus the auth-gated routes; skips API, Next assets and files.
+  // Public pages (for the language) plus the auth-gated routes; skips API, Next assets and files.
   matcher: ['/((?!api|_next/static|_next/image|.*\\..*).*)'],
 };

@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, useSyncExternalStore } from 'react'
 import { usePathname } from 'next/navigation';
 import { WwLogoMark } from '@/components/ui/ModernWwLogo';
 import { motion } from 'framer-motion';
+import { barePath } from '@/lib/locale';
 
 const COLUMNS = 6;
 const COLUMN_EASE = [0.76, 0, 0.24, 1] as const;
@@ -51,7 +52,7 @@ const STORAGE_KEY = 'ww_preloaded';
 const releaseCurtain = () => delete document.documentElement.dataset.curtain;
 
 // Skrip inline di layout sudah memasang class ini untuk sesi yang pernah melihat
-// preloader, rute admin, dan prefers-reduced-motion. Snapshot server = false
+// preloader, halaman selain beranda, dan prefers-reduced-motion. Snapshot server = false
 // supaya hidrasi cocok dengan HTML server, lalu React langsung render ulang.
 const noopSubscribe = () => () => {};
 const readSkipped = () =>
@@ -60,9 +61,7 @@ const readSkipped = () =>
 const serverSkipped = () => false;
 
 export default function ArchitecturalPreloader() {
-  const pathname = usePathname();
-  const isAdminRoute = pathname === '/login' || pathname.startsWith('/admin');
-  const isNotHome = pathname !== '/';
+  const isNotHome = barePath(usePathname()) !== '/';
   const [isDone, setIsDone] = useState(false);
   const [unmounted, setUnmounted] = useState(false);
   const [videoError, setVideoError] = useState(false);
@@ -120,7 +119,7 @@ export default function ArchitecturalPreloader() {
     };
   }, [skipped, isNotHome]);
 
-  if (skipped || unmounted || isAdminRoute || isNotHome) return null;
+  if (skipped || unmounted || isNotHome) return null;
 
   return (
     <div

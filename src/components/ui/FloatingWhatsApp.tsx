@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { usePathname } from 'next/navigation';
 import { FaWhatsapp } from 'react-icons/fa';
 import { useLanguage } from '@/context/LanguageContext';
 import { useSiteContent } from '@/context/SiteContentContext';
@@ -9,10 +8,8 @@ import { useSiteContent } from '@/context/SiteContentContext';
 export default function FloatingWhatsApp() {
   const { lang, t } = useLanguage();
   const { contact: SITE_CONTACT, waLink } = useSiteContent();
-  const pathname = usePathname();
 
   if (!SITE_CONTACT.whatsapp) return null;
-  if (pathname === '/login' || pathname.startsWith('/admin')) return null;
 
   const defaultMessage =
     lang === 'en'

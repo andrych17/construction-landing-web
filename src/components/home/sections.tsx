@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '@/components/navigation/LocaleLink';
 import { usePathname } from 'next/navigation';
 import { useReducedMotion } from 'framer-motion';
 import {

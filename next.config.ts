@@ -28,6 +28,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactCompiler: true,
   output: "standalone",
+  // There is no root layout above [lang] and (admin), so src/app/global-not-found.tsx is the 404 page.
+  experimental: { globalNotFound: true },
   images: {
     unoptimized: true,
   },

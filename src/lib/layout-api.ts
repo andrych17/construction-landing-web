@@ -2,15 +2,9 @@ import 'server-only';
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { getPageHistory, getPageLayout, restorePageRevision, savePageLayout } from '@/lib/content';
-import { layoutStorageKey, PAGES, publishPageLayout, type PageId } from '@/lib/home-layout';
+import { layoutStorageKey, publishPageLayout, type PageId } from '@/lib/home-layout';
 
 import { db } from '@/lib/db';
-
-function revalidatePage(page: PageId) {
-  const path = PAGES.find((item) => item.id === page)?.path ?? '/';
-  revalidatePath(path);
-  revalidatePath('/', 'layout');
-}
 
 export async function readLayoutResponse(page: PageId) {
   const [value, history, meta] = await Promise.all([
@@ -36,7 +30,7 @@ export async function writeLayoutResponse(page: PageId, body: unknown, by?: stri
     return NextResponse.json({ error: published.error }, { status: 422 });
   }
   const saved = await savePageLayout(page, published.data, by);
-  revalidatePage(page);
+  revalidatePath('/', 'layout');
   return NextResponse.json({
     key: layoutStorageKey(page),
     value: published.data,
@@ -50,7 +44,7 @@ export async function restoreLayoutResponse(page: PageId, index: number, by?: st
   if (!restored) {
     return NextResponse.json({ error: 'Riwayat itu tidak ada.' }, { status: 404 });
   }
-  revalidatePage(page);
+  revalidatePath('/', 'layout');
   return NextResponse.json({
     key: layoutStorageKey(page),
     value: restored.value,

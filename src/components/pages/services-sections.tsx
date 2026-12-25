@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '@/components/navigation/LocaleLink';
 import { useReducedMotion } from 'framer-motion';
 import { LuArrowUpRight, LuCircleCheck } from 'react-icons/lu';
 import HeroMedia from '@/components/ui/HeroMedia';

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
+import Link from './LocaleLink';
 import ModernWwLogo from '@/components/ui/ModernWwLogo';
 import { useLanguage } from '@/context/LanguageContext';
 import { useSiteContent } from '@/context/SiteContentContext';
@@ -26,7 +26,7 @@ export default function Footer() {
           </span>
         </div>
 
-        <nav aria-label="Navigasi footer" className="flex flex-wrap lg:flex-nowrap lg:shrink-0 items-center justify-center gap-6 text-neutral-400 font-mono text-[11px] uppercase tracking-wider">
+        <nav aria-label={t('Navigasi footer', 'Footer navigation')} className="flex flex-wrap lg:flex-nowrap lg:shrink-0 items-center justify-center gap-6 text-neutral-400 font-mono text-[11px] uppercase tracking-wider">
           <Link href="/" className="hover:text-white transition-colors">{t('Beranda', 'Home')}</Link>
           <Link href="/about" className="hover:text-white transition-colors">{t('Tentang Kami', 'About Us')}</Link>
           <Link href="/services" className="hover:text-white transition-colors">{t('Layanan', 'Services')}</Link>
