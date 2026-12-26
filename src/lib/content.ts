@@ -1,6 +1,7 @@
 import 'server-only';
 import { Prisma } from '@prisma/client';
 import { db } from '@/lib/db';
+import { withSlugs } from '@/lib/slug';
 import {
   defaultPageLayout,
   HISTORY_LIMIT,
@@ -34,7 +35,7 @@ import {
   DEFAULT_HERO_TEXT,
   DEFAULT_ABOUT_CONTENT,
   DEFAULT_PAGE_HEROES,
-  type ProjectDetail,
+  type ProjectDetail as StoredProject,
   type FounderDetail,
   type FaqItem,
   type HeroMediaValue,
@@ -44,11 +45,12 @@ import {
 } from '@/data/siteData';
 
 export type Contact = typeof SITE_CONTACT;
+export type ProjectDetail = StoredProject & { slug: string };
 export type RotatingDisciplines = { id: string[]; en: string[] };
 export type Philosophy = (typeof WW_PHILOSOPHIES)[number];
 export type Service = (typeof CENTRA_SERVICES)[number];
 export type MethodologyStep = (typeof MASTER_METHODOLOGY)[number];
-export type { ProjectDetail, FounderDetail, FaqItem, HeroMediaValue, HeroTextContent, AboutContent, PageHeroesContent };
+export type { FounderDetail, FaqItem, HeroMediaValue, HeroTextContent, AboutContent, PageHeroesContent };
 
 async function getSection<T>(key: string, fallback: T): Promise<T> {
   try {
@@ -217,7 +219,7 @@ function dbProjectToDetail(p: {
   featuresEn: unknown;
   specsTable: unknown;
   specsTableEn: unknown;
-}): ProjectDetail {
+}): StoredProject {
   return {
     title: p.title,
     category: p.category,
@@ -229,11 +231,11 @@ function dbProjectToDetail(p: {
     descEn: p.descEn ?? undefined,
     materials: p.materials ?? undefined,
     materialsEn: p.materialsEn ?? undefined,
-    specs: (p.specs as ProjectDetail['specs']) ?? undefined,
+    specs: (p.specs as StoredProject['specs']) ?? undefined,
     features: (p.features as string[] | null) ?? undefined,
     featuresEn: (p.featuresEn as string[] | null) ?? undefined,
-    specsTable: (p.specsTable as ProjectDetail['specsTable']) ?? undefined,
-    specsTableEn: (p.specsTableEn as ProjectDetail['specsTable']) ?? undefined,
+    specsTable: (p.specsTable as StoredProject['specsTable']) ?? undefined,
+    specsTableEn: (p.specsTableEn as StoredProject['specsTable']) ?? undefined,
   };
 }
 
@@ -244,10 +246,10 @@ export async function getProjects(): Promise<ProjectDetail[]> {
       where: { published: true },
       orderBy: [{ order: 'asc' }, { createdAt: 'asc' }],
     });
-    if (rows.length === 0) return WW_PROJECTS;
-    return rows.map(dbProjectToDetail);
+    if (rows.length === 0) return withSlugs(WW_PROJECTS);
+    return withSlugs(rows.map(dbProjectToDetail));
   } catch {
-    return WW_PROJECTS;
+    return withSlugs(WW_PROJECTS);
   }
 }
 

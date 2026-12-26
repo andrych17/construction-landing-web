@@ -1,24 +1,13 @@
 import { MetadataRoute } from 'next';
+import { SITE } from '@/lib/seo';
 
 /**
- * Top-Score SEO & AI Search (AEO/GEO/AIO) Robots Specification.
- * Explicitly allows standard web search engines and high-authority AI answer engines
- * (Googlebot, Bingbot, GPTBot, ClaudeBot, PerplexityBot, Applebot-Extended).
+ * Open to search engines and AI engines alike, so one rule covers them all. `/_next/` must stay open:
+ * it holds the CSS, the JavaScript and the resized images, and Google cannot render the pages without them.
  */
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [
-      {
-        userAgent: '*',
-        allow: '/',
-        disallow: ['/api/', '/_next/'],
-      },
-      {
-        userAgent: ['GPTBot', 'ClaudeBot', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended'],
-        allow: '/',
-      },
-    ],
-    sitemap: 'https://wwconstruction.id/sitemap.xml',
-    host: 'https://wwconstruction.id',
+    rules: { userAgent: '*', allow: '/', disallow: ['/api/', '/admin'] },
+    sitemap: `${SITE}/sitemap.xml`,
   };
 }

@@ -31,7 +31,13 @@ const nextConfig: NextConfig = {
   // There is no root layout above [lang] and (admin), so src/app/global-not-found.tsx is the 404 page.
   experimental: { globalNotFound: true },
   images: {
-    unoptimized: true,
+    // WebP only: the server resizes on the first request, and AVIF takes four times as long (1.2 s a photo).
+    formats: ["image/webp"],
+    // Files are replaced by uploading a new one under a new name, so a resized copy never goes stale.
+    minimumCacheTTL: 60 * 60 * 24 * 31,
+  },
+  async redirects() {
+    return [{ source: "/llms-full.txt", destination: "/llms.txt", permanent: true }];
   },
   async headers() {
     return [

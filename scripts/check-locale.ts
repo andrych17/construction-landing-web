@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { barePath, localePath, routeLocale } from '../src/lib/locale';
 import { pageAlternates } from '../src/lib/seo';
+import { withSlugs } from '../src/lib/slug';
 
 const visit = (path: string, more: { chosen?: string; country?: string; inside?: boolean } = {}) =>
   routeLocale({ path, chosen: more.chosen, country: more.country ?? null, inside: more.inside ?? false });
@@ -28,4 +29,10 @@ assert.deepEqual(id.languages, en.languages);
 assert.deepEqual([id.canonical, en.canonical], [id.languages.id, en.languages.en]);
 assert.equal(pageAlternates('id', '/').canonical, 'https://wwconstruction.id');
 
-console.log('Locale routing OK');
+// Every project has its own address, also when two share a title or a title has no latin letters.
+assert.deepEqual(
+  withSlugs([{ title: 'HOME OFFICE' }, { title: ' Home  Office ' }, { title: '建築' }]).map((project) => project.slug),
+  ['home-office', 'home-office-2', 'proyek'],
+);
+
+console.log('Locale routing and project addresses OK');

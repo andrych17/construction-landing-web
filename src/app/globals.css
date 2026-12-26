@@ -170,10 +170,88 @@ body {
   .reveal-delay-3 { animation-delay: 0.3s; }
 }
 
+/* Hero headline: each line rises from behind its own edge. */
+@keyframes line-rise {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.line-mask {
+  display: block;
+  overflow: clip;
+  overflow-clip-margin: 0.04em;
+}
+
+.line-mask > span {
+  display: block;
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes menu-item-in {
+  from {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .line-mask > span {
+    animation: line-rise 1.1s var(--ease-expo) both;
+  }
+  .menu-in {
+    animation: menu-in 0.4s var(--ease-expo) both;
+  }
+  .menu-item-in {
+    animation: menu-item-in 0.5s var(--ease-expo) both;
+  }
+}
+
+/* Workflow house (BuildScene): a layer drops into place, the working drawing draws itself. */
+.build-layer {
+  opacity: 0;
+  transform: translateY(-22px);
+  transition:
+    opacity 0.45s var(--ease-expo),
+    transform 0.8s var(--ease-expo);
+}
+
+.build-layer[data-on="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+.build-wire {
+  fill: none;
+  stroke: #fbbf24;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 1.4s var(--ease-expo),
+    opacity 0.3s;
+}
+
+.build-wire[data-on="true"] {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
 /* Selama tirai (preloader / transisi kolom) menutup layar, animasi masuk hero
    ditahan di frame pertamanya supaya baru terlihat saat kolom terangkat.
    Atribut dipasang oleh skrip inline di layout dan ConstructionShutter. */
 html[data-curtain] .reveal-load,
+html[data-curtain] .line-mask > span,
 html[data-curtain] .hero-settle {
   animation-play-state: paused;
 }
@@ -190,6 +268,8 @@ html[data-curtain] .hero-settle {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }

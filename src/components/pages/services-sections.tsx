@@ -3,7 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from '@/components/navigation/LocaleLink';
-import { useReducedMotion } from 'framer-motion';
+import { BuildSequence } from '@/components/home/BuildSequence';
+import { useReducedMotion } from '@/lib/use-reduced-motion';
 import { LuArrowUpRight, LuCircleCheck } from 'react-icons/lu';
 import HeroMedia from '@/components/ui/HeroMedia';
 import { useLanguage } from '@/context/LanguageContext';
@@ -240,98 +241,9 @@ export function ServicesPillarsSection({ anchorId = 'pillars' }: Copy) {
 }
 
 export function ServicesMethodSection({ anchorId = 'method' }: Copy) {
-  const { lang, t } = useLanguage();
-  const { methodology } = useSiteContent();
-  return (
-    <section id={anchorId} className="py-28 md:py-36 border-b border-white/[0.08] bg-[#020202] w-full">
-      <div className="w-full px-6 sm:px-10 md:px-16 lg:px-20 max-w-frame mx-auto">
-        <div className="max-w-3xl mb-16 reveal">
-          <span className="font-mono text-xs tracking-[0.25em] text-amber-400 uppercase block mb-3 font-bold">
-            {t('ALUR KERJA TERSTRUKTUR', 'STRUCTURED METHODOLOGY')}
-          </span>
-          <h2 className="font-display text-4xl sm:text-6xl font-extrabold text-white tracking-tight uppercase mb-4">
-            {t('Alur Kerja 7 Tahap', '7-Stage Workflow')}
-          </h2>
-          <p className="text-sm sm:text-base text-neutral-400 font-light leading-relaxed font-sans">
-            {t(
-              'Dari survei lokasi hingga serah terima dan masa pemeliharaan, seluruh alur kerja dikerjakan secara transparan.',
-              'From initial site survey to key handover and warranty maintenance, every stage is transparently managed.'
-            )}
-          </p>
-        </div>
+  const { t } = useLanguage();
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
-          {methodology.slice(0, 4).map((step) => (
-            <div
-              key={step.step}
-              className="p-6 rounded-none bg-[#0a0a0a] border border-white/10 hover:border-amber-400/60 transition-all duration-300 ease-expo flex flex-col justify-between group shadow-lg reveal"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <span className="font-mono text-3xl font-bold text-amber-400 group-hover:scale-105 transition-transform">
-                    {step.step}
-                  </span>
-                  <span className="font-mono text-[11px] text-neutral-400 uppercase tracking-widest bg-white/5 px-2 py-0.5 rounded-sm">
-                    {t('TAHAP', 'PHASE')}
-                  </span>
-                </div>
-                <h3 className="font-display text-base sm:text-lg font-bold text-white mb-1 group-hover:text-amber-400 transition-colors uppercase">
-                  {lang === 'en' && step.titleEn ? step.titleEn : step.title}
-                </h3>
-                <div className="font-mono text-[11px] text-amber-400/80 mb-3 tracking-wider uppercase">
-                  {lang === 'en' && step.subtitleEn ? step.subtitleEn : step.subtitle}
-                </div>
-                <p className="text-xs text-neutral-400 leading-relaxed font-light font-sans mb-4">
-                  {lang === 'en' && step.enDesc ? step.enDesc : step.idDesc}
-                </p>
-              </div>
-              <div className="pt-3 border-t border-white/10 font-mono text-[11px] text-neutral-400">
-                <span className="text-neutral-300 block mb-0.5 font-semibold">{t('OUTPUT DOKUMEN:', 'DELIVERABLE:')}</span>
-                <span className="text-neutral-300">
-                  {lang === 'en' && step.deliverableEn ? step.deliverableEn : step.deliverable}
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {methodology.slice(4).map((step) => (
-            <div
-              key={step.step}
-              className="p-6 rounded-none bg-[#0a0a0a] border border-white/10 hover:border-amber-400/60 transition-all duration-300 ease-expo flex flex-col justify-between group shadow-lg reveal"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <span className="font-mono text-3xl font-bold text-amber-400 group-hover:scale-105 transition-transform">
-                    {step.step}
-                  </span>
-                  <span className="font-mono text-[11px] text-neutral-400 uppercase tracking-widest bg-white/5 px-2 py-0.5 rounded-sm">
-                    {t('TAHAP', 'PHASE')}
-                  </span>
-                </div>
-                <h3 className="font-display text-base sm:text-lg font-bold text-white mb-1 group-hover:text-amber-400 transition-colors uppercase">
-                  {lang === 'en' && step.titleEn ? step.titleEn : step.title}
-                </h3>
-                <div className="font-mono text-[11px] text-amber-400/80 mb-3 tracking-wider uppercase">
-                  {lang === 'en' && step.subtitleEn ? step.subtitleEn : step.subtitle}
-                </div>
-                <p className="text-xs text-neutral-400 leading-relaxed font-light font-sans mb-4">
-                  {lang === 'en' && step.enDesc ? step.enDesc : step.idDesc}
-                </p>
-              </div>
-              <div className="pt-3 border-t border-white/10 font-mono text-[11px] text-neutral-400">
-                <span className="text-neutral-300 block mb-0.5 font-semibold">{t('OUTPUT DOKUMEN:', 'DELIVERABLE:')}</span>
-                <span className="text-neutral-300">
-                  {lang === 'en' && step.deliverableEn ? step.deliverableEn : step.deliverable}
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
+  return <BuildSequence anchorId={anchorId} title={t('Alur Kerja 7 Tahap', '7-Stage Workflow')} />;
 }
 
 export function ServicesBenchmarksSection({ anchorId = 'benchmarks' }: Copy) {

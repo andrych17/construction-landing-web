@@ -2,14 +2,14 @@ import { pageMetadata } from '@/lib/seo';
 
 export const generateMetadata = pageMetadata('/about', {
   id: {
-    title: 'About Us',
+    title: 'Tentang Kami',
     description:
-      'Filosofi desain dan profil founder Wonderful Works Construction, studio rancang bangun di Surabaya.',
+      'Profil Wonderful Works Construction, studio rancang bangun di Surabaya, dan pendirinya, Alvin Indrajaya Setia, S.T.',
   },
   en: {
     title: 'About Us',
     description:
-      'Design philosophy and founder profile of Wonderful Works Construction, a design and build studio in Surabaya, Indonesia.',
+      'Profile of Wonderful Works Construction, a design and build studio in Surabaya, Indonesia, and its founder, Alvin Indrajaya Setia.',
   },
 });
 

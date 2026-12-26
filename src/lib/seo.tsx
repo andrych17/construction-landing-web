@@ -3,7 +3,21 @@ import { localePath, type LangProps, type Locale } from '@/lib/locale';
 
 export const SITE = 'https://wwconstruction.id';
 const BRAND = 'Wonderful Works Construction';
-export const SITE_TITLE = `${BRAND} | Architecture & General Contractor Surabaya`;
+export const SITE_TITLE: Record<Locale, string> = {
+  id: `Kontraktor Rancang Bangun Surabaya | ${BRAND}`,
+  en: `Design & Build Contractor in Surabaya | ${BRAND}`,
+};
+
+/** The company in the structured data; every page refers to it by this id. */
+export const BUSINESS_ID = `${SITE}/#contractor`;
+
+export const absoluteUrl = (path: string) => new URL(path, SITE).href;
+
+/** Structured data. `<` is escaped because CMS text could otherwise close the script tag. */
+export function JsonLd({ data }: { data: object[] }) {
+  const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': data }).replace(/</g, '\\u003c');
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />;
+}
 
 export const ICONS: Metadata['icons'] = {
   icon: [

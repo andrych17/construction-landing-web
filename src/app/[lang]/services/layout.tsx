@@ -2,14 +2,14 @@ import { pageMetadata } from '@/lib/seo';
 
 export const generateMetadata = pageMetadata('/services', {
   id: {
-    title: 'Services',
+    title: 'Jasa Bangun Rumah dan Bangunan Komersial di Surabaya',
     description:
-      'Layanan rumah tinggal dan bangunan komersial Wonderful Works Construction, dengan alur kerja 10 tahap dari konsultasi awal sampai masa garansi.',
+      'Jasa rancang bangun rumah tinggal, kantor, showroom, ruko, dan gudang di Surabaya, Sidoarjo, dan Gresik, dengan alur kerja 7 tahap dari survei lokasi sampai masa garansi.',
   },
   en: {
-    title: 'Services',
+    title: 'Home and Commercial Building Services in Surabaya',
     description:
-      'Residential and commercial building services by Wonderful Works Construction, with one workflow from the first consultation to the warranty period.',
+      'Design and build services for homes, offices, showrooms, shophouses, and warehouses in Surabaya, Sidoarjo, and Gresik, in 7 stages from site survey to warranty.',
   },
 });
 

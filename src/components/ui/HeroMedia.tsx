@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { useReducedMotion } from 'framer-motion';
+import { useReducedMotion } from '@/lib/use-reduced-motion';
 
 interface HeroMediaProps {
   /** Video latar. Kosongkan untuk memakai poster saja. */
@@ -62,7 +62,9 @@ export default function HeroMedia({ src, poster, alt = '', priority = true }: He
         alt={alt}
         fill
         priority={priority}
-        sizes="100vw"
+        fetchPriority={priority ? 'high' : 'auto'}
+        // On a phone the landscape photo is cropped to a tall frame, so it is drawn much wider than the screen.
+        sizes="(max-width: 768px) 130vw, 100vw"
         className="object-cover object-center brightness-[0.95] contrast-[1.05] scale-105 hero-settle"
       />
 
@@ -87,7 +89,7 @@ export default function HeroMedia({ src, poster, alt = '', priority = true }: He
       {/* Strip atas: keterbacaan navbar */}
       <div className="absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-black/85 via-black/45 to-transparent" />
       {/* Strip bawah: dudukan teks hero */}
-      <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-[#030303] via-[#030303]/70 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-[88%] bg-gradient-to-t from-[#030303] from-10% via-[#030303]/75 via-55% to-transparent lg:h-4/5 lg:via-[#030303]/60" />
     </div>
   );
 }

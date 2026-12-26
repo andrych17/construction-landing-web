@@ -1,23 +1,28 @@
 import { MetadataRoute } from 'next';
+import { getProjects } from '@/lib/content';
 import { LOCALES } from '@/lib/locale';
-import { pageAlternates } from '@/lib/seo';
+import { absoluteUrl, pageAlternates } from '@/lib/seo';
 
-/** Every public page in both languages, each listing the other through hreflang. */
-export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date();
+export const revalidate = 300;
 
-  const routes = [
-    { path: '/', changeFrequency: 'weekly' as const, priority: 1.0 },
-    { path: '/projects', changeFrequency: 'weekly' as const, priority: 0.9 },
-    { path: '/services', changeFrequency: 'monthly' as const, priority: 0.85 },
-    { path: '/about', changeFrequency: 'monthly' as const, priority: 0.8 },
-    { path: '/contact', changeFrequency: 'monthly' as const, priority: 0.8 },
+/**
+ * Every public page in both languages, each listing the other through hreflang.
+ * No lastModified: we do not track when a page changed, and Google stops trusting dates that move on every request.
+ */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const projects = await getProjects();
+  const pages: { path: string; images?: string[] }[] = [
+    ...['/', '/projects', '/services', '/about', '/contact'].map((path) => ({ path })),
+    ...projects.map((project) => ({
+      path: `/projects/${project.slug}`,
+      images: [project.img, ...(project.gallery ?? [])].map(absoluteUrl),
+    })),
   ];
 
-  return routes.flatMap(({ path, changeFrequency, priority }) =>
+  return pages.flatMap(({ path, images }) =>
     LOCALES.map((lang) => {
       const { canonical, languages } = pageAlternates(lang, path);
-      return { url: canonical, lastModified, changeFrequency, priority, alternates: { languages } };
+      return { url: canonical, alternates: { languages }, images };
     }),
   );
 }

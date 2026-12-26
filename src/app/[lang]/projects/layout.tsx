@@ -2,7 +2,7 @@ import { pageMetadata } from '@/lib/seo';
 
 export const generateMetadata = pageMetadata('/projects', {
   id: {
-    title: 'Projects',
+    title: 'Portofolio Proyek',
     description:
       'Portofolio proyek Wonderful Works Construction: rumah tinggal, showroom, dan gedung komersial.',
   },

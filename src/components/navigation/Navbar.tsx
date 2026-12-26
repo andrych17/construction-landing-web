@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from 'react';
 import Link, { LanguageSwitch } from './LocaleLink';
 import { usePathname } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
 import { LuPhone, LuX, LuArrowUpRight } from 'react-icons/lu';
 import { FaInstagram, FaWhatsapp } from 'react-icons/fa';
 import ModernWwLogo from '@/components/ui/ModernWwLogo';
@@ -88,7 +87,7 @@ export default function Navbar({ placement = 'fixed' }: { placement?: 'fixed' | 
               className="hidden lg:flex items-center gap-5 xl:gap-7 2xl:gap-10 font-mono text-xs tracking-[0.2em] 2xl:tracking-[0.25em] uppercase drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]"
             >
               {navLinks.map((link) => {
-                const isActive = pathname === link.href;
+                const isActive = pathname === link.href || (link.href === '/projects' && pathname.startsWith('/projects/'));
                 return (
                   <Link
                     key={link.href}
@@ -147,14 +146,9 @@ export default function Navbar({ placement = 'fixed' }: { placement?: 'fixed' | 
       </header>
 
       {/* Fullscreen Architectural Overlay Menu */}
-      <AnimatePresence>
         {isOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-0 z-50 bg-[#030303]/98 backdrop-blur-2xl flex flex-col justify-between p-6 sm:p-12 md:p-16 overflow-y-auto"
+          <div
+            className="menu-in fixed inset-0 z-50 bg-[#030303]/98 backdrop-blur-2xl flex flex-col justify-between p-6 sm:p-12 md:p-16 overflow-y-auto"
           >
             {/* Top Bar */}
             <div className="flex items-center justify-between w-full max-w-frame mx-auto border-b border-white/10 pb-6 gap-2">
@@ -186,13 +180,12 @@ export default function Navbar({ placement = 'fixed' }: { placement?: 'fixed' | 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                 <div className="lg:col-span-8 space-y-3 sm:space-y-5 md:space-y-6">
                   {navLinks.map((link, idx) => {
-                    const isActive = pathname === link.href;
+                    const isActive = pathname === link.href || (link.href === '/projects' && pathname.startsWith('/projects/'));
                     return (
-                      <motion.div
+                      <div
                         key={link.href}
-                        initial={{ opacity: 0, x: -40 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.5, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
+                        className="menu-item-in"
+                        style={{ animationDelay: `${idx * 0.06}s` }}
                       >
                         <Link
                           href={link.href}
@@ -215,7 +208,7 @@ export default function Navbar({ placement = 'fixed' }: { placement?: 'fixed' | 
                             — {link.desc}
                           </span>
                         </Link>
-                      </motion.div>
+                      </div>
                     );
                   })}
                 </div>
@@ -272,9 +265,8 @@ export default function Navbar({ placement = 'fixed' }: { placement?: 'fixed' | 
               <span>© {new Date().getFullYear()} WONDERFUL WORKS CONSTRUCTION</span>
               <span className="text-neutral-400">SURABAYA · INDONESIA</span>
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
     </>
   );
 }

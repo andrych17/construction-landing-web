@@ -1,31 +1,25 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from '@/components/navigation/LocaleLink';
-import { usePathname } from 'next/navigation';
-import { useReducedMotion } from 'framer-motion';
+import { useReducedMotion } from '@/lib/use-reduced-motion';
 import {
   LuArrowUpRight,
-  LuChevronLeft,
-  LuChevronRight,
   LuCircleCheck,
   LuClock,
   LuMapPin,
-  LuPause,
   LuPhone,
-  LuPlay,
   LuScale,
   LuShieldCheck,
 } from 'react-icons/lu';
 import { FaInstagram } from 'react-icons/fa';
-import ProjectInspectionModal, { type ProjectDetail } from '@/components/interactive/ProjectInspectionModal';
+import { BuildSequence } from '@/components/home/BuildSequence';
 import ModernWwLogo from '@/components/ui/ModernWwLogo';
 import HeroMedia from '@/components/ui/HeroMedia';
 import FounderSvgPlaceholder from '@/components/ui/FounderSvgPlaceholder';
 import { useLanguage } from '@/context/LanguageContext';
 import { useSiteContent } from '@/context/SiteContentContext';
-import { HOME_HERO_COPY } from '@/components/home/hero-copy';
 import { filled } from '@/components/pages/copy';
 import { CENTRA_SERVICES, DEFAULT_HERO_TEXT, DEFAULT_ABOUT_CONTENT, DEFAULT_PAGE_HEROES } from '@/data/siteData';
 
@@ -45,6 +39,8 @@ function formatHeroIntro(text: string) {
     return part;
   });
 }
+
+const VALUE_ICONS = [LuShieldCheck, LuScale, LuClock, LuCircleCheck];
 
 export function HeroSection({
   anchorId = 'hero',
@@ -85,99 +81,64 @@ export function HeroSection({
     line3En !== undefined && line3En !== '' ? line3En : (heroData.line3En || '')
   );
 
+  const lines = [l1, l2, l3].filter(Boolean);
+
   return (
     <section
       id={anchorId}
-      className="relative pt-36 pb-20 sm:pt-44 sm:pb-24 lg:pt-48 lg:pb-28 overflow-hidden border-b border-white/[0.08] w-full"
+      className="relative flex min-h-[100svh] w-full flex-col justify-end overflow-hidden border-b border-white/[0.08] pt-[38svh] lg:pt-56"
     >
       <HeroMedia src={hero.home.video || undefined} poster={hero.home.poster} alt={t(hero.home.alt, hero.home.altEn)} priority />
 
-      <div className="relative z-10 w-full px-6 sm:px-10 md:px-16 lg:px-20 max-w-frame mx-auto text-center">
-        <h1 className="font-display text-3xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-[5.5rem] font-extrabold text-white tracking-tight uppercase leading-[1.02] mb-6 drop-shadow-[0_15px_35px_rgba(0,0,0,0.9)] reveal-load break-words">
-          {l1 ? <span>{l1}</span> : null}
-          {l1 && (l2 || l3) ? <br /> : null}
-          {l2 ? <span className="text-white">{l2}</span> : null}
-          {l2 && l3 ? <br /> : null}
-          {l3 ? <span className="text-amber-400 font-extrabold">{l3}</span> : null}
+      <div className="relative z-10 mx-auto w-full max-w-frame px-6 sm:px-10 md:px-16 lg:px-20">
+        <h1 className="mb-8 font-display text-[clamp(3.1rem,8.4vw,8.5rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-white lg:mb-10">
+          {lines.map((line, i) => (
+            <span key={line} className="line-mask">
+              <span className={line === l3 ? 'text-amber-400' : undefined} style={{ animationDelay: `${i * 0.12}s` }}>
+                {line}{' '}
+              </span>
+            </span>
+          ))}
         </h1>
 
-        <p className="text-neutral-100 text-base sm:text-lg md:text-xl font-normal leading-relaxed max-w-3xl mx-auto mb-10 font-sans reveal-load reveal-delay-1 drop-shadow-[0_3px_12px_rgba(0,0,0,0.95)]">
-          {formatHeroIntro(t(filled(introId, heroData.introId), filled(introEn, heroData.introEn)))}
-        </p>
+        <div className="mb-12 flex flex-col gap-8 lg:mb-14 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
+          <p className="max-w-2xl font-sans text-base leading-relaxed text-neutral-100 sm:text-lg reveal-load reveal-delay-2">
+            {formatHeroIntro(t(filled(introId, heroData.introId), filled(introEn, heroData.introEn)))}
+          </p>
 
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-4 mb-16 reveal-load reveal-delay-2 max-w-md sm:max-w-none mx-auto">
-          <a
-            href={waLink(t('Halo Wonderful Works Construction, saya ingin konsultasi rancang bangun.', 'Hello Wonderful Works Construction, I would like to consult on a design & build project.'))}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group px-8 py-4 bg-amber-500 hover:bg-amber-400 text-black font-mono text-xs font-bold uppercase tracking-widest transition-all duration-300 ease-expo min-h-[48px] flex items-center justify-center gap-2 shadow-xl cursor-pointer"
-          >
-            <LuPhone className="w-4 h-4 text-black" />
-            <span>{t(heroData.ctaConsultId, heroData.ctaConsultEn)}</span>
-            <LuArrowUpRight className="w-4 h-4 transition-transform duration-300 ease-expo group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </a>
-
-          <Link
-            href="/projects"
-            className="px-8 py-4 bg-white/5 hover:bg-white/10 text-white border border-white/20 font-mono text-xs font-bold uppercase tracking-widest transition-colors min-h-[48px] flex items-center justify-center"
-          >
-            {t(heroData.ctaPortfolioId, heroData.ctaPortfolioEn)}
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-left pt-8 border-t border-white/10 reveal-load reveal-delay-3">
-          <div className="p-6 bg-black/75 backdrop-blur-md border border-white/10 hover:border-amber-400/50 transition-colors">
-            <div className="flex items-center justify-between mb-3">
-              <span className="font-mono text-xl sm:text-2xl font-bold text-white uppercase">{t(cards[0].titleId, cards[0].titleEn)}</span>
-              <LuShieldCheck className="w-5 h-5 text-amber-400" />
-            </div>
-            <div className="font-display text-sm font-bold text-amber-400 uppercase mb-1">
-              {t(cards[0].badgeId, cards[0].badgeEn)}
-            </div>
-            <div className="text-xs text-neutral-300 font-sans font-light leading-relaxed">
-              {t(cards[0].descId, cards[0].descEn)}
-            </div>
-          </div>
-
-          <div className="p-6 bg-black/75 backdrop-blur-md border border-white/10 hover:border-amber-400/50 transition-colors">
-            <div className="flex items-center justify-between mb-3">
-              <span className="font-mono text-xl sm:text-2xl font-bold text-white uppercase">{t(cards[1].titleId, cards[1].titleEn)}</span>
-              <LuScale className="w-5 h-5 text-amber-400" />
-            </div>
-            <div className="font-display text-sm font-bold text-amber-400 uppercase mb-1">
-              {t(cards[1].badgeId, cards[1].badgeEn)}
-            </div>
-            <div className="text-xs text-neutral-300 font-sans font-light leading-relaxed">
-              {t(cards[1].descId, cards[1].descEn)}
-            </div>
-          </div>
-
-          <div className="p-6 bg-black/75 backdrop-blur-md border border-white/10 hover:border-amber-400/50 transition-colors">
-            <div className="flex items-center justify-between mb-3">
-              <span className="font-mono text-xl sm:text-2xl font-bold text-white uppercase">{t(cards[2].titleId, cards[2].titleEn)}</span>
-              <LuClock className="w-5 h-5 text-amber-400" />
-            </div>
-            <div className="font-display text-sm font-bold text-amber-400 uppercase mb-1">
-              {t(cards[2].badgeId, cards[2].badgeEn)}
-            </div>
-            <div className="text-xs text-neutral-300 font-sans font-light leading-relaxed">
-              {t(cards[2].descId, cards[2].descEn)}
-            </div>
-          </div>
-
-          <div className="p-6 bg-black/75 backdrop-blur-md border border-white/10 hover:border-amber-400/50 transition-colors">
-            <div className="flex items-center justify-between mb-3">
-              <span className="font-mono text-xl sm:text-2xl font-bold text-white uppercase">{t(cards[3].titleId, cards[3].titleEn)}</span>
-              <LuCircleCheck className="w-5 h-5 text-amber-400" />
-            </div>
-            <div className="font-display text-sm font-bold text-amber-400 uppercase mb-1">
-              {t(cards[3].badgeId, cards[3].badgeEn)}
-            </div>
-            <div className="text-xs text-neutral-300 font-sans font-light leading-relaxed">
-              {t(cards[3].descId, cards[3].descEn)}
-            </div>
+          <div className="flex shrink-0 flex-col gap-3 sm:flex-row reveal-load reveal-delay-3">
+            <a
+              href={waLink(t('Halo Wonderful Works Construction, saya ingin konsultasi rancang bangun.', 'Hello Wonderful Works Construction, I would like to consult on a design & build project.'))}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex min-h-[52px] items-center justify-center gap-2 bg-amber-500 px-7 py-4 text-sm font-bold text-black transition-colors duration-300 ease-expo hover:bg-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <LuPhone className="h-4 w-4" />
+              <span>{t(heroData.ctaConsultId, heroData.ctaConsultEn)}</span>
+            </a>
+            <Link
+              href="/projects"
+              className="flex min-h-[52px] items-center justify-center border border-white/40 bg-black/30 px-7 py-4 text-sm font-bold text-white transition-colors duration-300 ease-expo hover:border-white hover:bg-white hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+            >
+              {t(heroData.ctaPortfolioId, heroData.ctaPortfolioEn)}
+            </Link>
           </div>
         </div>
+
+        <ul className="grid grid-cols-2 border-t border-white/20 lg:grid-cols-4 reveal-load reveal-delay-3">
+          {cards.slice(0, 4).map((card, i) => {
+            const Icon = VALUE_ICONS[i];
+            return (
+              <li key={card.titleId} className="border-white/15 py-6 pr-4 odd:border-r even:pl-5 lg:border-r lg:py-8 lg:pr-6 lg:last:border-r-0 lg:[&:not(:first-child)]:pl-6">
+                <h2 className="mb-2 flex items-center gap-2.5 text-base font-bold text-white sm:text-xl">
+                  <Icon className="h-5 w-5 shrink-0 text-amber-400" />
+                  {t(card.titleId, card.titleEn)}
+                </h2>
+                <p className="text-sm leading-relaxed text-neutral-300">{t(card.descId, card.descEn)}</p>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );
@@ -185,30 +146,39 @@ export function HeroSection({
 
 export function AboutSection({ anchorId = 'about' }: { anchorId?: string }) {
   const { t } = useLanguage();
-  const { about } = useSiteContent();
+  const { about, hero } = useSiteContent();
   const aboutData = about || DEFAULT_ABOUT_CONTENT;
 
   return (
-    <section id={anchorId} className="py-28 md:py-36 border-b border-white/[0.08] relative w-full scroll-mt-20">
-      <div className="max-w-reading mx-auto px-6 sm:px-12 md:px-16 reveal">
-        <span className="font-mono text-xs tracking-[0.25em] text-amber-400 uppercase block mb-3 font-bold">
-          {t(aboutData.homeTaglineId, aboutData.homeTaglineEn)}
-        </span>
-        <h2 className="font-display text-4xl sm:text-6xl lg:text-7xl font-extrabold text-white tracking-tight uppercase leading-[0.95] mb-10">
-          {t(aboutData.homeTitleId, aboutData.homeTitleEn)}
-        </h2>
+    <section id={anchorId} className="relative w-full scroll-mt-20 border-b border-white/[0.08] py-24 md:py-32">
+      <div className="mx-auto grid w-full max-w-frame gap-12 px-6 sm:px-10 md:px-16 lg:grid-cols-12 lg:gap-16 lg:px-20">
+        <div className="flex flex-col justify-between gap-12 lg:col-span-7">
+          <h2 className="font-display text-4xl font-extrabold uppercase leading-[0.95] tracking-tight text-white sm:text-6xl lg:text-7xl reveal">
+            {t(aboutData.homeTitleId, aboutData.homeTitleEn)}
+          </h2>
+          <div className="max-w-2xl reveal">
+            <p className="mb-8 text-base leading-relaxed text-neutral-200 sm:text-lg md:text-xl">
+              {t(aboutData.homeParagraphId, aboutData.homeParagraphEn)}
+            </p>
+            <Link
+              href="/about"
+              className="group inline-flex items-center gap-2 border-b border-white/25 pb-1 text-sm font-semibold text-neutral-200 transition-colors hover:border-amber-400 hover:text-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+            >
+              <span>{t(aboutData.homeCtaId, aboutData.homeCtaEn)}</span>
+              <LuArrowUpRight className="h-4 w-4 transition-transform duration-300 ease-expo group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </Link>
+          </div>
+        </div>
 
-        <p className="text-base sm:text-lg md:text-xl text-neutral-200 leading-relaxed font-sans font-normal mb-10">
-          {t(aboutData.homeParagraphId, aboutData.homeParagraphEn)}
-        </p>
-
-        <Link
-          href="/about"
-          className="group inline-flex items-center gap-2 border-b border-white/25 hover:border-amber-400 pb-1 text-neutral-200 hover:text-amber-400 font-mono text-xs uppercase tracking-widest transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-        >
-          <span>{t(aboutData.homeCtaId, aboutData.homeCtaEn)}</span>
-          <LuArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 ease-expo group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-        </Link>
+        <div className="relative aspect-[4/3] overflow-hidden bg-neutral-900 lg:col-span-5 lg:aspect-[4/5] media-reveal">
+          <Image
+            src={hero.about.poster}
+            alt={t(hero.about.alt, hero.about.altEn)}
+            fill
+            sizes="(max-width: 1024px) 100vw, 900px"
+            className="object-cover"
+          />
+        </div>
       </div>
     </section>
   );
@@ -380,111 +350,9 @@ export function FounderSection({ anchorId = 'founder' }: { anchorId?: string }) 
 }
 
 export function WorkflowSection({ anchorId = 'workflow' }: { anchorId?: string }) {
-  const { lang, t } = useLanguage();
-  const { methodology } = useSiteContent();
+  const { t } = useLanguage();
 
-  return (
-    <section id={anchorId} className="py-28 md:py-36 border-b border-white/[0.08] bg-[#020202] scroll-mt-20 w-full">
-      <div className="w-full px-6 sm:px-10 md:px-16 lg:px-20 max-w-frame mx-auto">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-16 gap-6 reveal">
-          <div className="max-w-2xl">
-            <span className="font-mono text-xs tracking-[0.25em] text-amber-400 uppercase block mb-3 font-bold">
-              {t('ALUR KERJA TERSTRUKTUR', 'STRUCTURED METHODOLOGY')}
-            </span>
-            <h2 className="font-display text-4xl sm:text-6xl font-extrabold text-white tracking-tight uppercase leading-[0.95]">
-              {t('Alur Kerja Kami', 'Our Workflow')}
-            </h2>
-          </div>
-          <p className="text-sm sm:text-base text-neutral-400 font-light leading-relaxed font-sans max-w-md">
-            {t(
-              'Dari survei lokasi hingga serah terima dan masa pemeliharaan, seluruh alur kerja dikerjakan secara transparan.',
-              'From initial site survey to key handover and warranty maintenance, every stage is transparently managed.'
-            )}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
-          {methodology.slice(0, 4).map((step) => (
-            <div
-              key={step.step}
-              className="p-6 rounded-none bg-[#0a0a0a] border border-white/10 hover:border-amber-400/60 transition-all duration-300 ease-expo flex flex-col justify-between group shadow-lg reveal"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <span className="font-mono text-3xl font-bold text-amber-400 group-hover:scale-105 transition-transform">
-                    {step.step}
-                  </span>
-                  <span className="font-mono text-[11px] text-neutral-400 uppercase tracking-widest bg-white/5 px-2 py-0.5 rounded-sm">
-                    {t('TAHAP', 'PHASE')}
-                  </span>
-                </div>
-                <h3 className="font-display text-base sm:text-lg font-bold text-white mb-1 group-hover:text-amber-400 transition-colors uppercase">
-                  {lang === 'en' && step.titleEn ? step.titleEn : step.title}
-                </h3>
-                <div className="font-mono text-[11px] text-amber-400/80 mb-3 tracking-wider uppercase">
-                  {lang === 'en' && step.subtitleEn ? step.subtitleEn : step.subtitle}
-                </div>
-                <p className="text-xs text-neutral-400 leading-relaxed font-light font-sans mb-4">
-                  {lang === 'en' && step.enDesc ? step.enDesc : step.idDesc}
-                </p>
-              </div>
-              <div className="pt-3 border-t border-white/10 font-mono text-[11px] text-neutral-400">
-                <span className="text-neutral-300 block mb-0.5 font-semibold">{t('DOKUMEN:', 'DELIVERABLE:')}</span>
-                <span className="text-neutral-300">
-                  {lang === 'en' && step.deliverableEn ? step.deliverableEn : step.deliverable}
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {methodology.slice(4).map((step) => (
-            <div
-              key={step.step}
-              className="p-6 rounded-none bg-[#0a0a0a] border border-white/10 hover:border-amber-400/60 transition-all duration-300 ease-expo flex flex-col justify-between group shadow-lg reveal"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <span className="font-mono text-3xl font-bold text-amber-400 group-hover:scale-105 transition-transform">
-                    {step.step}
-                  </span>
-                  <span className="font-mono text-[11px] text-neutral-400 uppercase tracking-widest bg-white/5 px-2 py-0.5 rounded-sm">
-                    {t('TAHAP', 'PHASE')}
-                  </span>
-                </div>
-                <h3 className="font-display text-base sm:text-lg font-bold text-white mb-1 group-hover:text-amber-400 transition-colors uppercase">
-                  {lang === 'en' && step.titleEn ? step.titleEn : step.title}
-                </h3>
-                <div className="font-mono text-[11px] text-amber-400/80 mb-3 tracking-wider uppercase">
-                  {lang === 'en' && step.subtitleEn ? step.subtitleEn : step.subtitle}
-                </div>
-                <p className="text-xs text-neutral-400 leading-relaxed font-light font-sans mb-4">
-                  {lang === 'en' && step.enDesc ? step.enDesc : step.idDesc}
-                </p>
-              </div>
-              <div className="pt-3 border-t border-white/10 font-mono text-[11px] text-neutral-400">
-                <span className="text-neutral-300 block mb-0.5 font-semibold">{t('DOKUMEN:', 'DELIVERABLE:')}</span>
-                <span className="text-neutral-300">
-                  {lang === 'en' && step.deliverableEn ? step.deliverableEn : step.deliverable}
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-12 text-center">
-          <Link
-            href="/services"
-            className="group inline-flex items-center gap-2 border-b border-white/25 hover:border-amber-400 pb-1 text-neutral-200 hover:text-amber-400 font-mono text-xs uppercase tracking-widest transition-colors"
-          >
-            <span>{t('Lihat Detail Layanan & 7 Alur Kerja', 'Explore Services & 7-Stage Methodology')}</span>
-            <LuArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 ease-expo group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
+  return <BuildSequence anchorId={anchorId} title={t('Alur Kerja Kami', 'Our Workflow')} />;
 }
 
 const SERVICE_GALLERIES: Record<string, { img: string; tagId: string; tagEn: string }[]> = {
@@ -662,180 +530,69 @@ export function ServicesSection({ anchorId = 'services' }: { anchorId?: string }
   );
 }
 
+/** How many projects are stacked on the homepage; the rest are on /projects. */
+const HOME_PROJECTS = 5;
+
 export function ProjectsSection({ anchorId = 'projects' }: { anchorId?: string }) {
   const { lang, t } = useLanguage();
   const { projects } = useSiteContent();
-  const pathname = usePathname();
-  const [selectedProject, setSelectedProject] = useState<ProjectDetail | null>(null);
-  const [isHovered, setIsHovered] = useState(false);
-  const [isPaused, setIsPaused] = useState(false);
-  const carouselRef = useRef<HTMLDivElement>(null);
-  const prefersReducedMotion = useReducedMotion();
-  const [isInView, setIsInView] = useState(false);
-  const autoScrollActive = !pathname.startsWith('/admin') && !isHovered && !isPaused && !prefersReducedMotion;
-
-  useEffect(() => {
-    const container = carouselRef.current;
-    if (!container) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          setIsInView(entry.isIntersecting);
-        });
-      },
-      { threshold: 0.05 }
-    );
-
-    observer.observe(container);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const container = carouselRef.current;
-    if (!container || !autoScrollActive || !isInView) return;
-
-    let animId: number;
-    let lastTime = performance.now();
-
-    const step = (time: number) => {
-      const delta = Math.min((time - lastTime) / 16.67, 2);
-      lastTime = time;
-      const speed = 0.85 * delta;
-
-      const halfWidth = container.scrollWidth / 2;
-      if (halfWidth > 0 && container.scrollLeft >= halfWidth) {
-        container.scrollLeft -= halfWidth;
-      } else {
-        container.scrollLeft += speed;
-      }
-      animId = requestAnimationFrame(step);
-    };
-
-    animId = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(animId);
-  }, [autoScrollActive, isInView]);
-
-  const scrollCarousel = useCallback((direction: 'left' | 'right') => {
-    if (carouselRef.current) {
-      const scrollAmount = direction === 'left' ? -480 : 480;
-      carouselRef.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-    }
-  }, []);
 
   return (
-    <section id={anchorId} className="py-28 md:py-36 border-b border-white/[0.08] scroll-mt-20 w-full overflow-clip bg-[#000000]">
-      <div className="w-full px-6 sm:px-10 md:px-16 lg:px-20 max-w-frame mx-auto">
-        <div className="flex justify-between items-end mb-12 pb-6 border-b border-white/[0.08] gap-6 reveal">
-          <div>
-            <h2 className="font-display text-4xl sm:text-6xl lg:text-7xl font-extrabold text-white tracking-tight uppercase">
-              {t('Proyek', 'Projects')}
-            </h2>
-          </div>
-
-          <div className="flex items-center gap-3">
-            {!prefersReducedMotion && (
-              <button
-                type="button"
-                onClick={() => setIsPaused((v) => !v)}
-                className="w-11 h-11 rounded-none border border-white/20 hover:border-white hover:bg-white/10 flex items-center justify-center text-white transition-all cursor-pointer min-h-[44px] min-w-[44px] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-                aria-label={isPaused ? t('Jalankan gerak otomatis galeri proyek', 'Resume carousel') : t('Jeda gerak otomatis galeri proyek', 'Pause carousel')}
-                aria-pressed={isPaused}
-              >
-                {isPaused ? <LuPlay className="w-4 h-4" /> : <LuPause className="w-4 h-4" />}
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => scrollCarousel('left')}
-              className="w-11 h-11 rounded-none border border-white/20 hover:border-white hover:bg-white/10 flex items-center justify-center text-white transition-all cursor-pointer min-h-[44px] min-w-[44px] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-              aria-label={t('Proyek Sebelumnya', 'Previous Projects')}
-            >
-              <LuChevronLeft className="w-5 h-5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollCarousel('right')}
-              className="w-11 h-11 rounded-none border border-white/20 hover:border-white hover:bg-white/10 flex items-center justify-center text-white transition-all cursor-pointer min-h-[44px] min-w-[44px] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-              aria-label={t('Proyek Berikutnya', 'Next Projects')}
-            >
-              <LuChevronRight className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-
-        <div
-          ref={carouselRef}
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
-          onTouchStart={() => setIsHovered(true)}
-          onTouchEnd={() => setIsHovered(false)}
-          role="region"
-          aria-label={t('Galeri proyek pilihan', 'Selected projects gallery')}
-          tabIndex={0}
-          className="flex gap-7 overflow-x-auto scrollbar-none pb-6 cursor-grab active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm reveal"
-        >
-          {[...projects, ...projects].map((proj, idx) => {
-            const isClone = idx >= projects.length;
-            return (
-              <button
-                key={`${proj.title}-${idx}`}
-                type="button"
-                onClick={() => setSelectedProject(proj)}
-                aria-hidden={isClone}
-                tabIndex={isClone ? -1 : 0}
-                className="w-[82vw] max-w-[340px] sm:max-w-none sm:w-[440px] md:w-[500px] lg:w-[540px] shrink-0 group cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-none"
-              >
-                <span className="sr-only">{t(`Lihat detail proyek ${proj.title}`, `View details for project ${proj.title}`)}</span>
-                <div className="relative h-[320px] sm:h-[460px] md:h-[520px] w-full overflow-hidden bg-neutral-900 mb-5 border border-white/10 group-hover:border-white/40 transition-colors duration-500 ease-expo">
-                  <Image
-                    src={proj.img}
-                    alt=""
-                    fill
-                    className="object-cover transition-transform duration-[900ms] ease-expo group-hover:scale-[1.06]"
-                    sizes="(max-width: 768px) 440px, 540px"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent opacity-70 group-hover:opacity-25 transition-opacity duration-500 ease-expo" />
-
-                  <span className="absolute top-4 left-4 px-3.5 py-1.5 bg-black/70 backdrop-blur-md border border-white/15 font-mono text-[11px] tracking-widest text-neutral-200 uppercase">
-                    {(lang === 'en' && proj.categoryEn) ? proj.categoryEn : proj.category}
-                  </span>
-
-                  <span
-                    aria-hidden="true"
-                    className="absolute bottom-4 right-4 w-11 h-11 flex items-center justify-center bg-white text-black translate-y-3 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500 ease-expo"
-                  >
-                    <LuArrowUpRight className="w-5 h-5 transition-transform duration-300 ease-expo group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </span>
-                </div>
-
-                <div className="flex justify-between items-baseline px-1 gap-4">
-                  <h3 className="font-display text-2xl sm:text-3xl font-bold text-white uppercase tracking-tight">
-                    {proj.title}
-                  </h3>
-                  <span className="font-mono text-xs text-neutral-400 shrink-0">{proj.location}</span>
-                </div>
-                <span
-                  aria-hidden="true"
-                  className="mt-3 block h-px w-0 bg-amber-400 transition-[width] duration-500 ease-expo group-hover:w-full"
-                />
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="mt-14 text-center">
+    <section id={anchorId} className="w-full scroll-mt-20 border-b border-white/[0.08] bg-black py-24 md:py-32">
+      <div className="mx-auto w-full max-w-frame px-6 sm:px-10 md:px-16 lg:px-20">
+        <div className="mb-12 flex flex-wrap items-end justify-between gap-6 reveal">
+          <h2 className="font-display text-4xl font-extrabold uppercase tracking-tight text-white sm:text-6xl lg:text-7xl">
+            {t('Proyek', 'Projects')}
+          </h2>
           <Link
             href="/projects"
-            className="group inline-flex items-center gap-2 px-8 py-4 rounded-none border border-white/20 hover:border-amber-400 bg-white/5 hover:bg-amber-400 hover:text-black text-white font-mono text-xs uppercase tracking-widest transition-all duration-300 ease-expo min-h-[48px] font-bold shadow-lg"
+            className="group inline-flex items-center gap-2 border-b border-white/25 pb-1 text-sm font-semibold text-neutral-200 transition-colors hover:border-amber-400 hover:text-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
           >
             <span>{t(`Lihat Semua ${projects.length} Proyek`, `View All ${projects.length} Projects`)}</span>
-            <LuArrowUpRight className="w-4 h-4 transition-transform duration-300 ease-expo group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            <LuArrowUpRight className="h-4 w-4 transition-transform duration-300 ease-expo group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </Link>
         </div>
-      </div>
 
-      <ProjectInspectionModal project={selectedProject} onClose={() => setSelectedProject(null)} />
+        {/* Each panel sticks a little lower than the one before, so the project underneath keeps its top edge. */}
+        <ul className="space-y-8">
+          {projects.slice(0, HOME_PROJECTS).map((project, i) => (
+            <li key={project.slug} className="sticky" style={{ top: `calc(5.25rem + ${i * 0.7}rem)` }}>
+              <Link
+                href={`/projects/${project.slug}`}
+                className="group grid h-[min(76svh,46rem)] grid-rows-[1fr_auto] border border-white/15 bg-[#0d0d0c] transition-colors duration-500 ease-expo hover:border-amber-400/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 lg:grid-cols-12 lg:grid-rows-1"
+              >
+                <div className="relative overflow-hidden bg-neutral-900 lg:col-span-8">
+                  <Image
+                    src={project.img}
+                    alt={`${project.title}, ${project.location.trim()}`}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 960px"
+                    className="object-cover transition-transform duration-[1200ms] ease-expo group-hover:scale-[1.04]"
+                  />
+                </div>
+                <div className="flex flex-col justify-between gap-6 p-6 sm:p-8 lg:col-span-4 lg:p-10">
+                  <p className="text-sm leading-relaxed text-neutral-300">
+                    {(lang === 'en' && project.categoryEn) || project.category}
+                    <span className="block text-neutral-400">{project.location}</span>
+                  </p>
+                  <div>
+                    <h3 className="mb-4 font-display text-3xl font-extrabold uppercase leading-[0.95] tracking-tight text-white lg:text-5xl">
+                      {project.title}
+                    </h3>
+                    <p className="mb-6 line-clamp-3 text-sm leading-relaxed text-neutral-300 sm:text-base lg:line-clamp-5">
+                      {(lang === 'en' && project.descEn) || project.desc}
+                    </p>
+                    <span className="inline-flex items-center gap-2 text-sm font-semibold text-amber-400">
+                      {t('Lihat proyek', 'View project')}
+                      <LuArrowUpRight className="h-4 w-4 transition-transform duration-300 ease-expo group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }

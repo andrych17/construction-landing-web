@@ -3,36 +3,24 @@
 import React, { useState, useEffect, useRef, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
 import { WwLogoMark } from '@/components/ui/ModernWwLogo';
-import { motion } from 'framer-motion';
 import { barePath } from '@/lib/locale';
 
 const COLUMNS = 6;
-const COLUMN_EASE = [0.76, 0, 0.24, 1] as const;
-const LIFT = { duration: 0.45, stagger: 0.03 };
 
-function ShutterColumns({
-  initial,
-  to,
-  onDone,
-}: {
-  initial: string;
-  to: string;
-  onDone?: () => void;
-}) {
+function ShutterColumns({ lifted }: { lifted: boolean }) {
   return (
     <div aria-hidden="true" className="absolute inset-0 flex">
       {Array.from({ length: COLUMNS }, (_, i) => (
-        <motion.div
+        <div
           key={i}
-          initial={{ y: initial }}
-          animate={{ y: to }}
-          transition={{ duration: LIFT.duration, ease: COLUMN_EASE, delay: i * LIFT.stagger }}
-          onAnimationComplete={i === COLUMNS - 1 ? onDone : undefined}
-          className="relative h-full flex-1 bg-[#060606] border-r border-white/[0.05] last:border-r-0"
+          style={{ transitionDelay: `${i * 30}ms` }}
+          className={`relative h-full flex-1 bg-[#060606] border-r border-white/[0.05] last:border-r-0 transition-transform duration-[450ms] ease-[cubic-bezier(0.76,0,0.24,1)] ${
+            lifted ? '-translate-y-full' : ''
+          }`}
         >
           <span className="absolute inset-x-0 top-0 h-px bg-amber-400/70" />
           <span className="absolute inset-x-0 bottom-0 h-px bg-amber-400/70" />
-        </motion.div>
+        </div>
       ))}
     </div>
   );
@@ -132,13 +120,13 @@ export default function ArchitecturalPreloader() {
       aria-label="Memuat Wonderful Works Construction"
     >
       {/* Kolom struktural yang sama dengan transisi antar-halaman: terangkat bertahap. */}
-      <ShutterColumns initial="0%" to={isDone ? '-100%' : '0%'} />
+      <ShutterColumns lifted={isDone} />
 
       {/* Fullscreen Video Bumper Solid Tanpa Garis atau Celah */}
-      <motion.div
-        className="absolute inset-0 bg-[#030303] flex items-center justify-center overflow-hidden"
-        animate={{ opacity: isDone ? 0 : 1 }}
-        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+      <div
+        className={`absolute inset-0 bg-[#030303] flex items-center justify-center overflow-hidden transition-opacity duration-[350ms] ease-expo ${
+          isDone ? 'opacity-0' : ''
+        }`}
       >
         {!videoError ? (
           <video
@@ -155,7 +143,7 @@ export default function ArchitecturalPreloader() {
             <WwLogoMark className="w-24 h-24 text-white/90 logo-wipe" />
           </div>
         )}
-      </motion.div>
+      </div>
     </div>
   );
 }

@@ -4,8 +4,8 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import { LuArrowUpRight } from 'react-icons/lu';
 import HeroMedia from '@/components/ui/HeroMedia';
-import ProjectInspectionModal from '@/components/interactive/ProjectInspectionModal';
-import { DEFAULT_PAGE_HEROES, type ProjectDetail } from '@/data/siteData';
+import Link from '@/components/navigation/LocaleLink';
+import { DEFAULT_PAGE_HEROES } from '@/data/siteData';
 import { useLanguage } from '@/context/LanguageContext';
 import { useSiteContent } from '@/context/SiteContentContext';
 import { filled } from '@/components/pages/copy';
@@ -47,7 +47,6 @@ export function ProjectsHeroSection({ anchorId = 'hero', titleId, titleEn, ledeI
 export function ProjectsCatalogSection({ anchorId = 'catalog' }: Copy) {
   const { lang, t } = useLanguage();
   const { projects } = useSiteContent();
-  const [selectedProject, setSelectedProject] = useState<ProjectDetail | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const categories = [
     { key: 'ALL', labelId: 'SEMUA', labelEn: 'ALL' },
@@ -115,25 +114,16 @@ export function ProjectsCatalogSection({ anchorId = 'catalog' }: Copy) {
       <div className="w-full px-6 sm:px-10 md:px-16 lg:px-20 max-w-frame mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10">
           {filteredProjects.map((proj) => (
-            <div
-              key={proj.title}
-              role="button"
-              tabIndex={0}
-              aria-label={proj.title}
-              onClick={() => setSelectedProject(proj)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  setSelectedProject(proj);
-                }
-              }}
-              className="group rounded-none bg-[#0a0a0a] border border-white/10 hover:border-amber-400/80 p-5 transition-all duration-500 ease-expo cursor-pointer flex flex-col justify-between shadow-[0_20px_50px_rgba(0,0,0,0.6)] hover:shadow-[0_25px_60px_rgba(245,158,11,0.15)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 reveal"
+            <Link
+              key={proj.slug}
+              href={`/projects/${proj.slug}`}
+              className="group rounded-none bg-[#0a0a0a] border border-white/10 hover:border-amber-400/80 p-5 transition-all duration-500 ease-expo flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 reveal"
             >
               <div>
                 <div className="relative aspect-[4/3] w-full rounded-none overflow-hidden bg-black mb-5 border border-white/10">
                   <Image
                     src={proj.img}
-                    alt={proj.title}
+                    alt={`${proj.title}, ${proj.location.trim()}`}
                     fill
                     className="object-cover group-hover:scale-105 transition-transform duration-700 ease-expo brightness-100 contrast-[1.02]"
                     sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -145,9 +135,9 @@ export function ProjectsCatalogSection({ anchorId = 'catalog' }: Copy) {
                 </div>
 
                 <div className="flex justify-between items-baseline mb-3">
-                  <h3 className="font-display text-2xl text-white group-hover:text-amber-400 transition-colors uppercase font-bold tracking-tight">
+                  <h2 className="font-display text-2xl text-white group-hover:text-amber-400 transition-colors uppercase font-bold tracking-tight">
                     {proj.title}
-                  </h3>
+                  </h2>
                   <span className="font-mono text-xs text-neutral-400">{proj.location}</span>
                 </div>
 
@@ -162,14 +152,11 @@ export function ProjectsCatalogSection({ anchorId = 'catalog' }: Copy) {
                   <LuArrowUpRight className="w-4 h-4 transition-transform duration-300 ease-expo group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </span>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       </div>
     </section>
-      {selectedProject && (
-        <ProjectInspectionModal project={selectedProject} onClose={() => setSelectedProject(null)} />
-      )}
     </>
   );
 }
