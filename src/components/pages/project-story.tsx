@@ -23,14 +23,14 @@ export function ProjectStory({ slug }: { slug: string }) {
   return (
     <PageFrame>
       <article className="mx-auto w-full max-w-frame px-6 pb-24 pt-32 sm:px-10 md:px-16 lg:px-20 lg:pb-32 lg:pt-40">
-        <nav aria-label="Breadcrumb" className="mb-8 text-sm text-neutral-400">
+        <nav aria-label="Breadcrumb" className="mb-5 text-sm text-neutral-400">
           <ol className="flex flex-wrap items-center gap-2">
             <li>
-              <Link href="/" className="transition-colors hover:text-amber-400">{t('Beranda', 'Home')}</Link>
+              <Link href="/" className="inline-flex min-h-11 items-center transition-colors hover:text-amber-400">{t('Beranda', 'Home')}</Link>
             </li>
             <li aria-hidden="true">/</li>
             <li>
-              <Link href="/projects" className="transition-colors hover:text-amber-400">{t('Proyek', 'Projects')}</Link>
+              <Link href="/projects" className="inline-flex min-h-11 items-center transition-colors hover:text-amber-400">{t('Proyek', 'Projects')}</Link>
             </li>
           </ol>
         </nav>

@@ -28,7 +28,7 @@ export function LanguageSwitch({ className }: { className: string }) {
       {OPTIONS.map(({ to, label, name }, index) => {
         const look = {
           'aria-label': name,
-          className: `px-1.5 py-0.5 transition-colors cursor-pointer ${
+          className: `inline-flex min-h-8 min-w-8 items-center justify-center transition-colors cursor-pointer ${
             lang === to ? 'text-amber-400 font-bold' : 'text-neutral-400 hover:text-white'
           }`,
         };

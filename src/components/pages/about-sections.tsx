@@ -33,7 +33,7 @@ export function AboutHeroSection({ anchorId = 'hero', titleId, titleEn, ledeId, 
             {t(filled(titleId, heroCopy.titleId), filled(titleEn, heroCopy.titleEn))}
           </h1>
           <div className="w-20 h-[1.5px] bg-white/25 mx-auto mb-6" />
-          <p className="font-mono text-sm sm:text-lg text-amber-400/90 font-medium tracking-[0.2em] uppercase max-w-2xl mx-auto">
+          <p className="text-base sm:text-xl text-amber-400 font-medium leading-relaxed max-w-2xl mx-auto">
             {t(filled(ledeId, heroCopy.ledeId), filled(ledeEn, heroCopy.ledeEn))}
           </p>
         </div>
@@ -110,7 +110,7 @@ export function AboutPhilosophySection({ anchorId = 'philosophy' }: Copy) {
                       <h3 className="font-display text-xl sm:text-2xl text-white uppercase font-bold tracking-wide">
                         {p.title}
                       </h3>
-                      <span className="font-mono text-[11px] text-neutral-400 tracking-wider uppercase block mt-1">
+                      <span className="font-mono text-xs text-neutral-400 tracking-wider uppercase block mt-1">
                         {lang === 'en' && p.taglineEn ? p.taglineEn : p.tagline}
                       </span>
                     </span>
@@ -128,10 +128,10 @@ export function AboutPhilosophySection({ anchorId = 'philosophy' }: Copy) {
                     <p className="text-base sm:text-lg text-neutral-200 font-sans leading-relaxed mb-6 font-normal">
                       &ldquo;{lang === 'en' && p.descEn ? p.descEn : p.desc}&rdquo;
                     </p>
-                    <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed font-sans mb-6 font-light">
+                    <p className="text-sm sm:text-base text-neutral-400 leading-relaxed font-sans mb-6 font-light">
                       {lang === 'en' && p.executionEn ? p.executionEn : p.execution}
                     </p>
-                    <div className="pt-4 border-t border-white/10 font-mono text-[11px] text-neutral-400">
+                    <div className="pt-4 border-t border-white/10 font-mono text-xs text-neutral-400">
                       <span className="text-neutral-300 block mb-1">
                         {t('MATERIAL:', 'MATERIALS:')}
                       </span>
@@ -219,7 +219,7 @@ export function AboutFounderSection({ anchorId = 'founder' }: Copy) {
 
               {/* Founder Details */}
               <div className="md:col-span-6 space-y-4">
-                <span className="px-3 py-1 rounded-none bg-amber-500/10 border border-amber-500/30 font-mono text-[11px] tracking-widest text-neutral-400 uppercase inline-block">
+                <span className="px-3 py-1 rounded-none bg-amber-500/10 border border-amber-500/30 font-mono text-xs tracking-widest text-neutral-400 uppercase inline-block">
                   {t(founder.role, founder.roleEn ?? founder.role)}
                 </span>
                 <h3 className="font-display text-2xl sm:text-3xl font-bold text-white uppercase tracking-tight">
@@ -228,7 +228,7 @@ export function AboutFounderSection({ anchorId = 'founder' }: Copy) {
                 <div className="font-mono text-xs text-amber-400/90 tracking-wider uppercase">
                   {t(founder.focus, founder.focusEn ?? founder.focus)}
                 </div>
-                <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed font-light font-sans">
+                <p className="text-sm sm:text-base text-neutral-300 leading-relaxed font-light font-sans">
                   {t(
                     founder.bio,
                     founder.bioEn ?? founder.bio
@@ -250,11 +250,11 @@ export function AboutFounderSection({ anchorId = 'founder' }: Copy) {
             {/* Verified Credentials */}
             {((lang === 'en' && founder.credentialsEn?.length ? founder.credentialsEn : founder.credentials) ?? []).length > 0 && (
               <div className="space-y-2.5 pt-6 border-t border-white/[0.08]">
-                <span className="font-mono text-[11px] text-neutral-400 uppercase tracking-widest block mb-3 font-bold">
+                <span className="font-mono text-xs text-neutral-400 uppercase tracking-widest block mb-3 font-bold">
                   {t('PENDIDIKAN:', 'EDUCATION:')}
                 </span>
                 {(lang === 'en' && founder.credentialsEn?.length ? founder.credentialsEn : founder.credentials)?.map((cred) => (
-                  <div key={cred} className="flex items-start gap-2.5 text-xs text-neutral-300 font-sans">
+                  <div key={cred} className="flex items-start gap-2.5 text-sm text-neutral-300 font-sans">
                     <LuCheck className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                     <span>{cred}</span>
                   </div>
@@ -293,7 +293,7 @@ export function AboutCtaSection({ anchorId = 'cta' }: Copy) {
         <div className="flex flex-wrap items-center justify-center gap-4">
           <Link
             href="/contact"
-            className="group inline-flex items-center gap-2 px-8 py-4 bg-amber-500 hover:bg-amber-400 text-black font-mono text-xs font-bold uppercase tracking-widest rounded-none transition-all duration-300 ease-expo shadow-xl min-h-[44px]"
+            className="group inline-flex items-center gap-2 px-8 py-4 bg-amber-500 hover:bg-amber-400 text-black font-mono text-sm font-bold uppercase tracking-widest rounded-none transition-all duration-300 ease-expo shadow-xl min-h-[44px]"
           >
             <span>{t('Jadwalkan Konsultasi', 'Book a Consultation')}</span>
             <LuArrowUpRight className="w-4 h-4 transition-transform duration-300 ease-expo group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -302,7 +302,7 @@ export function AboutCtaSection({ anchorId = 'cta' }: Copy) {
             href={waLink(t('Halo Wonderful Works Construction, saya ingin konsultasi rancang bangun.', 'Hello Wonderful Works Construction, I would like to consult on a design & build project.'))}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-8 py-4 bg-white/5 hover:bg-white/10 text-white border border-white/20 font-mono text-xs uppercase tracking-widest rounded-none transition-all duration-300 ease-expo min-h-[44px]"
+            className="inline-flex items-center gap-2 px-8 py-4 bg-white/5 hover:bg-white/10 text-white border border-white/20 font-mono text-sm uppercase tracking-widest rounded-none transition-all duration-300 ease-expo min-h-[44px]"
           >
             <span>WhatsApp Direct</span>
           </a>

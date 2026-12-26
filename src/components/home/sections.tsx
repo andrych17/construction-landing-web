@@ -18,6 +18,7 @@ import { BuildSequence } from '@/components/home/BuildSequence';
 import ModernWwLogo from '@/components/ui/ModernWwLogo';
 import HeroMedia from '@/components/ui/HeroMedia';
 import FounderSvgPlaceholder from '@/components/ui/FounderSvgPlaceholder';
+import { SlideControls } from '@/components/ui/SlideControls';
 import { useLanguage } from '@/context/LanguageContext';
 import { useSiteContent } from '@/context/SiteContentContext';
 import { filled } from '@/components/pages/copy';
@@ -162,7 +163,7 @@ export function AboutSection({ anchorId = 'about' }: { anchorId?: string }) {
             </p>
             <Link
               href="/about"
-              className="group inline-flex items-center gap-2 border-b border-white/25 pb-1 text-sm font-semibold text-neutral-200 transition-colors hover:border-amber-400 hover:text-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              className="group relative after:absolute after:-inset-y-3 after:inset-x-0 after:content-[''] inline-flex items-center gap-2 border-b border-white/25 pb-1 text-sm font-semibold text-neutral-200 transition-colors hover:border-amber-400 hover:text-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
             >
               <span>{t(aboutData.homeCtaId, aboutData.homeCtaEn)}</span>
               <LuArrowUpRight className="h-4 w-4 transition-transform duration-300 ease-expo group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -236,10 +237,10 @@ export function PhilosophySection({ anchorId = 'philosophy' }: { anchorId?: stri
                     <p className="text-base sm:text-lg text-neutral-200 font-sans leading-relaxed mb-6 font-normal">
                       &ldquo;{lang === 'en' && p.descEn ? p.descEn : p.desc}&rdquo;
                     </p>
-                    <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed font-sans mb-6 font-light">
+                    <p className="text-sm sm:text-base text-neutral-400 leading-relaxed font-sans mb-6 font-light">
                       {lang === 'en' && p.executionEn ? p.executionEn : p.execution}
                     </p>
-                    <div className="pt-4 border-t border-white/10 font-mono text-[11px] text-neutral-400">
+                    <div className="pt-4 border-t border-white/10 font-mono text-xs text-neutral-400">
                       <span className="text-neutral-300 block mb-1">
                         {t('MATERIAL:', 'MATERIALS:')}
                       </span>
@@ -311,7 +312,7 @@ export function FounderSection({ anchorId = 'founder' }: { anchorId?: string }) 
                           subtitle={founder.name}
                         />
                       )}
-                      <div className="absolute top-3 left-3 px-3 py-1 rounded-none bg-black/80 backdrop-blur-md border border-white/10 font-mono text-[11px] tracking-widest text-neutral-400 uppercase">
+                      <div className="absolute top-3 left-3 px-3 py-1 rounded-none bg-black/80 backdrop-blur-md border border-white/10 font-mono text-xs tracking-widest text-neutral-400 uppercase">
                         {t(founder.role, founder.roleEn ?? founder.role)}
                       </div>
                     </div>
@@ -324,17 +325,17 @@ export function FounderSection({ anchorId = 'founder' }: { anchorId?: string }) 
                     <h3 className="font-display text-2xl sm:text-3xl font-bold text-white group-hover:text-amber-400 transition-colors uppercase">
                       {founder.name}
                     </h3>
-                    <div className="font-mono text-[11px] text-neutral-400">
+                    <div className="font-mono text-xs text-neutral-400">
                       {(lang === 'en' && founder.credentialsEn?.length ? founder.credentialsEn : founder.credentials)?.join(' · ')}
                     </div>
-                    <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed font-light font-sans">
+                    <p className="text-sm sm:text-base text-neutral-300 leading-relaxed font-light font-sans">
                       {t(
                         founder.bio,
                         founder.bioEn ?? founder.bio
                       )}
                     </p>
                     {founder.quote && (
-                      <blockquote className="border-l-2 border-amber-400 pl-3 py-1 text-xs text-neutral-400 italic">
+                      <blockquote className="border-l-2 border-amber-400 pl-3 py-1 text-sm text-neutral-400 italic">
                         &ldquo;{t(founder.quote, founder.quoteEn || founder.quote)}&rdquo;
                       </blockquote>
                     )}
@@ -359,13 +360,13 @@ const SERVICE_GALLERIES: Record<string, { img: string; tagId: string; tagEn: str
   RESIDENTIAL: [
     { img: '/images/projects/luxury_residence_hq.jpg', tagId: 'Modern Luxury', tagEn: 'Modern Luxury' },
     { img: '/images/services/res_modern_tropis.jpg', tagId: 'Modern Tropis', tagEn: 'Modern Tropical' },
-    { img: '/images/projects/facade_architecture_hq.jpg', tagId: 'Modern Kontemporer', tagEn: 'Modern Contemporary' },
+    { img: '/images/projects/interior_craftsmanship_hq.jpg', tagId: 'Interior Hunian', tagEn: 'Home Interior' },
     { img: '/images/projects/tropical_facade_hq.jpg', tagId: 'Minimalis Modern', tagEn: 'Modern Minimalist' },
   ],
   COMMERCIAL: [
     { img: '/images/projects/jotun_showroom_hq.jpg', tagId: 'Showroom & Retail', tagEn: 'Showroom & Retail' },
     { img: '/images/services/com_modern_office.jpg', tagId: 'Perkantoran & Workspace', tagEn: 'Offices & Workspaces' },
-    { img: '/images/projects/interior_craftsmanship_hq.jpg', tagId: 'Kuliner & Hospitality', tagEn: 'Culinary & Hospitality' },
+    { img: '/images/projects/tiger_billiard.jpg', tagId: 'Hiburan & Hospitality', tagEn: 'Leisure & Hospitality' },
     { img: '/images/services/com_logistics_warehouse.jpg', tagId: 'Pergudangan & Logistik', tagEn: 'Warehousing & Logistics' },
   ],
 };
@@ -376,15 +377,16 @@ function ServiceCardWithCarousel({ srv }: { srv: (typeof CENTRA_SERVICES)[number
   const slides = isResidential ? SERVICE_GALLERIES.RESIDENTIAL : SERVICE_GALLERIES.COMMERCIAL;
   const [activeSlide, setActiveSlide] = useState(0);
   const [isHeld, setIsHeld] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
   const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
-    if (isHeld || prefersReducedMotion) return;
+    if (isHeld || isPaused || prefersReducedMotion) return;
     const timer = setInterval(() => {
       setActiveSlide((prev) => (prev + 1) % slides.length);
     }, 4000);
     return () => clearInterval(timer);
-  }, [slides.length, isHeld, prefersReducedMotion]);
+  }, [slides.length, isHeld, isPaused, prefersReducedMotion]);
 
   const currentSlide = slides[activeSlide] || {
     img: srv.image,
@@ -394,8 +396,8 @@ function ServiceCardWithCarousel({ srv }: { srv: (typeof CENTRA_SERVICES)[number
 
   return (
     <div
-      onMouseEnter={() => setIsHeld(true)}
-      onMouseLeave={() => setIsHeld(false)}
+      onPointerEnter={(e) => setIsHeld(e.pointerType === 'mouse')}
+      onPointerLeave={() => setIsHeld(false)}
       className="group rounded-none bg-[#0b0b0b] border border-white/10 hover:border-amber-400/80 overflow-clip transition-all duration-500 ease-expo flex flex-col justify-between shadow-[0_25px_60px_rgba(0,0,0,0.7)] reveal"
     >
       <div>
@@ -414,24 +416,21 @@ function ServiceCardWithCarousel({ srv }: { srv: (typeof CENTRA_SERVICES)[number
             />
           ))}
           <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0b] via-[#0b0b0b]/20 to-transparent" />
-          <div className="absolute top-4 left-4 px-3.5 py-1.5 rounded-none bg-black/75 backdrop-blur-md border border-white/15 font-mono text-[11px] tracking-widest text-amber-400 uppercase shadow-lg flex items-center gap-2">
+          <div className="absolute top-4 left-4 px-3.5 py-1.5 rounded-none bg-black/75 backdrop-blur-md border border-white/15 font-mono text-xs tracking-widest text-amber-400 uppercase shadow-lg flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
             <span>{t(currentSlide.tagId, currentSlide.tagEn)}</span>
           </div>
 
-          <div className="absolute bottom-3 right-4 flex items-center gap-1.5 z-10">
-            {slides.map((_, i) => (
-              <button
-                key={i}
-                type="button"
-                onClick={() => setActiveSlide(i)}
-                aria-label={`Slide ${i + 1}`}
-                className={`w-2 h-2 rounded-full transition-all cursor-pointer ${
-                  activeSlide === i ? 'bg-amber-400 w-5' : 'bg-white/40 hover:bg-white'
-                }`}
-              />
-            ))}
-          </div>
+          <SlideControls
+            count={slides.length}
+            active={activeSlide}
+            paused={isPaused}
+            onSelect={(i) => {
+              setActiveSlide(i);
+              setIsPaused(true);
+            }}
+            onTogglePause={() => setIsPaused((prev) => !prev)}
+          />
         </div>
 
         <div className="p-8 sm:p-10">
@@ -443,12 +442,12 @@ function ServiceCardWithCarousel({ srv }: { srv: (typeof CENTRA_SERVICES)[number
           <p className="font-serif text-base text-amber-400/90 italic mb-4">
             &ldquo;{lang === 'en' && srv.subtitleEn ? srv.subtitleEn : srv.subtitle}&rdquo;
           </p>
-          <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed font-light mb-8">
+          <p className="text-sm sm:text-base text-neutral-300 leading-relaxed font-light mb-8">
             {lang === 'en' && srv.descEn ? srv.descEn : srv.desc}
           </p>
 
           <div className="mb-6">
-            <span className="font-mono text-[11px] text-neutral-400 tracking-wider uppercase block mb-3 font-bold">
+            <span className="font-mono text-xs text-neutral-400 tracking-wider uppercase block mb-3 font-bold">
               {t('CAKUPAN KERJA & GAYA:', 'WHAT WE DO & STYLES:')}
             </span>
             <div className="flex flex-wrap gap-2">
@@ -463,7 +462,7 @@ function ServiceCardWithCarousel({ srv }: { srv: (typeof CENTRA_SERVICES)[number
             </div>
           </div>
 
-          <div className="pt-6 border-t border-white/10 space-y-2.5 font-mono text-xs text-neutral-300">
+          <div className="pt-6 border-t border-white/10 space-y-2.5 font-mono text-sm text-neutral-300">
             {(lang === 'en' && srv.featuresEn ? srv.featuresEn : srv.features).map((feat) => (
               <div key={feat} className="flex items-center gap-2">
                 <LuCircleCheck className="w-3.5 h-3.5 text-amber-400 shrink-0" />
@@ -477,7 +476,7 @@ function ServiceCardWithCarousel({ srv }: { srv: (typeof CENTRA_SERVICES)[number
       <div className="px-8 sm:px-10 pb-8 pt-2">
         <a
           href="#contact"
-          className="group w-full py-3.5 rounded-none border border-white/20 hover:border-amber-400 hover:bg-amber-400 hover:text-black text-white font-mono text-xs tracking-widest uppercase transition-all duration-300 ease-expo flex items-center justify-center gap-2 font-bold"
+          className="group w-full py-3.5 rounded-none border border-white/20 hover:border-amber-400 hover:bg-amber-400 hover:text-black text-white font-mono text-sm tracking-widest uppercase transition-all duration-300 ease-expo flex items-center justify-center gap-2 font-bold"
         >
           <span>
             {isResidential
@@ -519,7 +518,7 @@ export function ServicesSection({ anchorId = 'services' }: { anchorId?: string }
         <div className="pt-14 border-t border-white/[0.08] flex justify-center">
           <Link
             href="/services"
-            className="group inline-flex items-center gap-2 border-b border-white/25 hover:border-amber-400 pb-1 text-neutral-200 hover:text-amber-400 font-mono text-xs uppercase tracking-widest transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+            className="group relative after:absolute after:-inset-y-3 after:inset-x-0 after:content-[''] inline-flex items-center gap-2 border-b border-white/25 hover:border-amber-400 pb-1 text-neutral-200 hover:text-amber-400 font-mono text-xs uppercase tracking-widest transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
           >
             <span>{t('Layanan & Alur Kerja 7 Tahap', 'Services & 7-Stage Methodology')}</span>
             <LuArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 ease-expo group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -546,7 +545,7 @@ export function ProjectsSection({ anchorId = 'projects' }: { anchorId?: string }
           </h2>
           <Link
             href="/projects"
-            className="group inline-flex items-center gap-2 border-b border-white/25 pb-1 text-sm font-semibold text-neutral-200 transition-colors hover:border-amber-400 hover:text-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+            className="group relative after:absolute after:-inset-y-3 after:inset-x-0 after:content-[''] inline-flex items-center gap-2 border-b border-white/25 pb-1 text-sm font-semibold text-neutral-200 transition-colors hover:border-amber-400 hover:text-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
           >
             <span>{t(`Lihat Semua ${projects.length} Proyek`, `View All ${projects.length} Projects`)}</span>
             <LuArrowUpRight className="h-4 w-4 transition-transform duration-300 ease-expo group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -628,12 +627,12 @@ export function ContactSection({ anchorId = 'contact' }: { anchorId?: string }) 
               <h3 className="font-mono text-xs font-bold text-neutral-400 uppercase tracking-[0.25em] mb-4">
                 {t('KONSULTASI & TANYA JAWAB', 'FOR INQUIRIES')}
               </h3>
-              <div className="space-y-4 font-sans text-base sm:text-lg">
+              <div className="space-y-1 font-sans text-base sm:text-lg">
                 <div>
                   {contact.email ? (
                     <a
                       href={`mailto:${contact.email}`}
-                      className="text-white hover:text-amber-400 transition-colors font-serif tracking-wide block"
+                      className="text-white hover:text-amber-400 transition-colors font-serif tracking-wide flex min-h-11 items-center"
                     >
                       {contact.email}
                     </a>
@@ -649,7 +648,7 @@ export function ContactSection({ anchorId = 'contact' }: { anchorId?: string }) 
                       href={waLink(t('Halo Wonderful Works Construction, saya ingin konsultasi rancang bangun.', 'Hello Wonderful Works Construction, I would like to consult on a design & build project.'))}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-white hover:text-amber-400 transition-colors font-mono tracking-wider block"
+                      className="text-white hover:text-amber-400 transition-colors font-mono tracking-wider flex min-h-11 items-center"
                     >
                       {contact.whatsappLabel}
                     </a>
@@ -664,7 +663,7 @@ export function ContactSection({ anchorId = 'contact' }: { anchorId?: string }) 
                     href={contact.instagram}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-amber-400 hover:text-white transition-colors font-mono text-sm tracking-wider inline-flex items-center gap-2"
+                    className="text-amber-400 hover:text-white transition-colors font-mono text-base tracking-wider inline-flex min-h-11 items-center gap-2"
                   >
                     <FaInstagram className="w-4 h-4" />
                     <span>{contact.instagramHandle}</span>
@@ -673,7 +672,7 @@ export function ContactSection({ anchorId = 'contact' }: { anchorId?: string }) 
               </div>
             </div>
 
-            <div className="pt-6 border-t border-white/10 text-xs font-mono">
+            <div className="pt-6 border-t border-white/10 text-sm font-mono">
               <div>
                 <div className="text-white font-bold mb-1 flex items-center gap-2 uppercase">
                   <LuMapPin className="w-3.5 h-3.5 text-amber-400 shrink-0" />
@@ -690,7 +689,7 @@ export function ContactSection({ anchorId = 'contact' }: { anchorId?: string }) 
             <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
               <Link
                 href="/contact"
-                className="group px-8 py-4 rounded-none bg-white text-black hover:bg-amber-400 font-mono text-xs font-bold uppercase tracking-widest transition-all duration-300 ease-expo inline-flex items-center justify-center gap-2 min-h-[48px] active:scale-[0.98] shadow-lg w-full sm:w-auto"
+                className="group px-8 py-4 rounded-none bg-white text-black hover:bg-amber-400 font-mono text-sm font-bold uppercase tracking-widest transition-all duration-300 ease-expo inline-flex items-center justify-center gap-2 min-h-[48px] active:scale-[0.98] shadow-lg w-full sm:w-auto"
               >
                 <span>{t('Hubungi Kami', 'Contact Us')}</span>
                 <LuArrowUpRight className="w-4 h-4 transition-transform duration-300 ease-expo group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -700,7 +699,7 @@ export function ContactSection({ anchorId = 'contact' }: { anchorId?: string }) 
                   href={waLink(t('Halo Wonderful Works Construction, saya ingin konsultasi rancang bangun.', 'Hello Wonderful Works Construction, I would like to consult on a design & build project.'))}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-8 py-4 rounded-none border border-white/20 hover:border-white text-white font-mono text-xs uppercase tracking-widest transition-all duration-300 ease-expo inline-flex items-center justify-center gap-2 min-h-[48px] active:scale-[0.98] w-full sm:w-auto"
+                  className="px-8 py-4 rounded-none border border-white/20 hover:border-white text-white font-mono text-sm uppercase tracking-widest transition-all duration-300 ease-expo inline-flex items-center justify-center gap-2 min-h-[48px] active:scale-[0.98] w-full sm:w-auto"
                 >
                   <LuPhone className="w-4 h-4 text-amber-400" />
                   <span>WhatsApp</span>

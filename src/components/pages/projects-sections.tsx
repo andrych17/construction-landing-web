@@ -32,7 +32,7 @@ export function ProjectsHeroSection({ anchorId = 'hero', titleId, titleEn, ledeI
             {t(filled(titleId, heroCopy.titleId), filled(titleEn, heroCopy.titleEn))}
           </h1>
           <div className="w-20 h-[1.5px] bg-white/25 mx-auto mb-6" />
-          <p className="font-mono text-sm sm:text-lg text-amber-400/90 font-medium tracking-[0.2em] uppercase max-w-2xl mx-auto">
+          <p className="text-base sm:text-xl text-amber-400 font-medium leading-relaxed max-w-2xl mx-auto">
             {t(
               filled(ledeId, heroCopy.ledeId),
               filled(ledeEn, heroCopy.ledeEn)
@@ -92,7 +92,8 @@ export function ProjectsCatalogSection({ anchorId = 'catalog' }: Copy) {
               key={cat.key}
               type="button"
               onClick={() => setSelectedCategory(cat.key)}
-              className={`px-5 py-2.5 rounded-full border transition-all cursor-pointer min-h-[40px] font-mono tracking-widest ${
+              aria-pressed={selectedCategory === cat.key}
+              className={`px-5 py-2.5 rounded-full border transition-all cursor-pointer min-h-11 font-mono tracking-widest ${
                 selectedCategory === cat.key
                   ? 'border-amber-400 bg-amber-400 text-black font-bold shadow-md'
                   : 'border-white/10 text-neutral-400 hover:text-white hover:border-white/30 bg-black/40'
@@ -129,7 +130,7 @@ export function ProjectsCatalogSection({ anchorId = 'catalog' }: Copy) {
                     sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-40 group-hover:opacity-10 transition-opacity" />
-                  <div className="absolute top-3 left-3 px-3 py-1 rounded-none bg-black/75 backdrop-blur-md border border-white/15 font-mono text-[11px] tracking-widest text-neutral-400 uppercase shadow-md">
+                  <div className="absolute top-3 left-3 px-3 py-1 rounded-none bg-black/75 backdrop-blur-md border border-white/15 font-mono text-xs tracking-widest text-neutral-400 uppercase shadow-md">
                     {(lang === 'en' && proj.categoryEn) ? proj.categoryEn : proj.category}
                   </div>
                 </div>
@@ -141,7 +142,7 @@ export function ProjectsCatalogSection({ anchorId = 'catalog' }: Copy) {
                   <span className="font-mono text-xs text-neutral-400">{proj.location}</span>
                 </div>
 
-                <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed font-light line-clamp-2 mb-6 font-sans">
+                <p className="text-sm sm:text-base text-neutral-400 leading-relaxed font-light line-clamp-2 mb-6 font-sans">
                   {(lang === 'en' && proj.descEn) ? proj.descEn : proj.desc}
                 </p>
               </div>

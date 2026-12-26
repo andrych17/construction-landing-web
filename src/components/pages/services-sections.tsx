@@ -7,6 +7,7 @@ import { BuildSequence } from '@/components/home/BuildSequence';
 import { useReducedMotion } from '@/lib/use-reduced-motion';
 import { LuArrowUpRight, LuCircleCheck } from 'react-icons/lu';
 import HeroMedia from '@/components/ui/HeroMedia';
+import { SlideControls } from '@/components/ui/SlideControls';
 import { useLanguage } from '@/context/LanguageContext';
 import { useSiteContent } from '@/context/SiteContentContext';
 import { filled } from '@/components/pages/copy';
@@ -34,7 +35,7 @@ export function ServicesHeroSection({ anchorId = 'hero', titleId, titleEn, ledeI
             {t(filled(titleId, heroCopy.titleId), filled(titleEn, heroCopy.titleEn))}
           </h1>
           <div className="w-20 h-[1.5px] bg-white/25 mx-auto mb-6" />
-          <p className="font-mono text-sm sm:text-lg text-amber-400/90 font-medium tracking-[0.2em] uppercase max-w-2xl mx-auto">
+          <p className="text-base sm:text-xl text-amber-400 font-medium leading-relaxed max-w-2xl mx-auto">
             {t(
               filled(ledeId, heroCopy.ledeId),
               filled(ledeEn, heroCopy.ledeEn)
@@ -52,7 +53,7 @@ export function ServicesOverviewSection({ anchorId = 'overview' }: Copy) {
     <section id={anchorId} className="py-20 md:py-28 border-b border-white/[0.08] relative">
       <div className="max-w-reading mx-auto px-6 sm:px-12 text-center">
         <div className="reveal">
-          <p className="font-sans text-lg sm:text-xl md:text-2xl text-neutral-200 leading-[2.1] sm:leading-[2.3] tracking-wide font-normal mb-8">
+          <p className="font-sans text-lg sm:text-xl md:text-2xl text-neutral-200 leading-[1.8] tracking-wide font-normal mb-8">
             <strong className="text-white font-bold">Wonderful Works Construction</strong>{' '}
             {t(
               'mengerjakan desain dan konstruksi dalam satu alur: studi tapak, RAB terbuka, pelaksanaan, serah terima, sampai masa pemeliharaan.',
@@ -75,13 +76,13 @@ const SERVICE_GALLERIES: Record<string, { img: string; tagId: string; tagEn: str
   RESIDENTIAL: [
     { img: '/images/projects/luxury_residence_hq.jpg', tagId: 'Modern Luxury', tagEn: 'Modern Luxury' },
     { img: '/images/services/res_modern_tropis.jpg', tagId: 'Modern Tropis', tagEn: 'Modern Tropical' },
-    { img: '/images/projects/facade_architecture_hq.jpg', tagId: 'Modern Kontemporer', tagEn: 'Modern Contemporary' },
+    { img: '/images/projects/interior_craftsmanship_hq.jpg', tagId: 'Interior Hunian', tagEn: 'Home Interior' },
     { img: '/images/projects/tropical_facade_hq.jpg', tagId: 'Minimalis Modern', tagEn: 'Modern Minimalist' },
   ],
   COMMERCIAL: [
     { img: '/images/projects/jotun_showroom_hq.jpg', tagId: 'Showroom & Retail', tagEn: 'Showroom & Retail' },
     { img: '/images/services/com_modern_office.jpg', tagId: 'Perkantoran & Workspace', tagEn: 'Offices & Workspaces' },
-    { img: '/images/projects/interior_craftsmanship_hq.jpg', tagId: 'Kuliner & Hospitality', tagEn: 'Culinary & Hospitality' },
+    { img: '/images/projects/tiger_billiard.jpg', tagId: 'Hiburan & Hospitality', tagEn: 'Leisure & Hospitality' },
     { img: '/images/services/com_logistics_warehouse.jpg', tagId: 'Pergudangan & Logistik', tagEn: 'Warehousing & Logistics' },
   ],
 };
@@ -92,15 +93,16 @@ function ServicePillarCard({ srv }: { srv: (typeof CENTRA_SERVICES)[number] }) {
   const slides = isResidential ? SERVICE_GALLERIES.RESIDENTIAL : SERVICE_GALLERIES.COMMERCIAL;
   const [activeSlide, setActiveSlide] = useState(0);
   const [isHeld, setIsHeld] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
   const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
-    if (isHeld || prefersReducedMotion) return;
+    if (isHeld || isPaused || prefersReducedMotion) return;
     const timer = setInterval(() => {
       setActiveSlide((prev) => (prev + 1) % slides.length);
     }, 4000);
     return () => clearInterval(timer);
-  }, [slides.length, isHeld, prefersReducedMotion]);
+  }, [slides.length, isHeld, isPaused, prefersReducedMotion]);
 
   const currentSlide = slides[activeSlide] || {
     img: srv.image,
@@ -110,8 +112,8 @@ function ServicePillarCard({ srv }: { srv: (typeof CENTRA_SERVICES)[number] }) {
 
   return (
     <div
-      onMouseEnter={() => setIsHeld(true)}
-      onMouseLeave={() => setIsHeld(false)}
+      onPointerEnter={(e) => setIsHeld(e.pointerType === 'mouse')}
+      onPointerLeave={() => setIsHeld(false)}
       className="group rounded-none bg-[#0b0b0b] border border-white/10 hover:border-amber-400/80 overflow-clip transition-all duration-500 ease-expo flex flex-col justify-between shadow-[0_25px_60px_rgba(0,0,0,0.7)] reveal"
     >
       <div>
@@ -130,24 +132,21 @@ function ServicePillarCard({ srv }: { srv: (typeof CENTRA_SERVICES)[number] }) {
             />
           ))}
           <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0b] via-[#0b0b0b]/20 to-transparent" />
-          <div className="absolute top-4 left-4 px-3.5 py-1.5 rounded-none bg-black/75 backdrop-blur-md border border-white/15 font-mono text-[11px] tracking-widest text-amber-400 uppercase shadow-lg flex items-center gap-2">
+          <div className="absolute top-4 left-4 px-3.5 py-1.5 rounded-none bg-black/75 backdrop-blur-md border border-white/15 font-mono text-xs tracking-widest text-amber-400 uppercase shadow-lg flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
             <span>{t(currentSlide.tagId, currentSlide.tagEn)}</span>
           </div>
 
-          <div className="absolute bottom-3 right-4 flex items-center gap-1.5 z-10">
-            {slides.map((_, i) => (
-              <button
-                key={i}
-                type="button"
-                onClick={() => setActiveSlide(i)}
-                aria-label={`Slide ${i + 1}`}
-                className={`w-2 h-2 rounded-full transition-all cursor-pointer ${
-                  activeSlide === i ? 'bg-amber-400 w-5' : 'bg-white/40 hover:bg-white'
-                }`}
-              />
-            ))}
-          </div>
+          <SlideControls
+            count={slides.length}
+            active={activeSlide}
+            paused={isPaused}
+            onSelect={(i) => {
+              setActiveSlide(i);
+              setIsPaused(true);
+            }}
+            onTogglePause={() => setIsPaused((prev) => !prev)}
+          />
         </div>
 
         <div className="p-8 sm:p-10">
@@ -159,12 +158,12 @@ function ServicePillarCard({ srv }: { srv: (typeof CENTRA_SERVICES)[number] }) {
           <p className="font-serif text-base text-amber-400/90 italic mb-4">
             &ldquo;{lang === 'en' && srv.subtitleEn ? srv.subtitleEn : srv.subtitle}&rdquo;
           </p>
-          <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed font-light mb-8 font-sans">
+          <p className="text-sm sm:text-base text-neutral-300 leading-relaxed font-light mb-8 font-sans">
             {lang === 'en' && srv.descEn ? srv.descEn : srv.desc}
           </p>
 
           <div className="mb-8">
-            <span className="font-mono text-[11px] text-neutral-400 tracking-wider uppercase block mb-3 font-bold">
+            <span className="font-mono text-xs text-neutral-400 tracking-wider uppercase block mb-3 font-bold">
               {isResidential
                 ? t('TEMA & GAYA ARSITEKTUR:', 'ARCHITECTURAL STYLES:')
                 : t('KATEGORI FASILITAS:', 'FACILITY CATEGORIES:')}
@@ -181,7 +180,7 @@ function ServicePillarCard({ srv }: { srv: (typeof CENTRA_SERVICES)[number] }) {
             </div>
           </div>
 
-          <div className="pt-6 border-t border-white/10 space-y-3 font-mono text-xs text-neutral-300">
+          <div className="pt-6 border-t border-white/10 space-y-3 font-mono text-sm text-neutral-300">
             {(lang === 'en' && srv.featuresEn ? srv.featuresEn : srv.features).map((feat) => (
               <div key={feat} className="flex items-center gap-2.5">
                 <LuCircleCheck className="w-4 h-4 text-amber-400 shrink-0" />
@@ -195,7 +194,7 @@ function ServicePillarCard({ srv }: { srv: (typeof CENTRA_SERVICES)[number] }) {
       <div className="px-8 sm:px-10 pb-8 pt-2">
         <Link
           href="/contact"
-          className="group w-full py-4 rounded-none border border-white/20 hover:border-amber-400 hover:bg-amber-400 hover:text-black text-white font-mono text-xs tracking-widest uppercase transition-all duration-300 ease-expo flex items-center justify-center gap-2 font-bold"
+          className="group w-full py-4 rounded-none border border-white/20 hover:border-amber-400 hover:bg-amber-400 hover:text-black text-white font-mono text-sm tracking-widest uppercase transition-all duration-300 ease-expo flex items-center justify-center gap-2 font-bold"
         >
           <span>
             {isResidential
@@ -255,7 +254,7 @@ export function ServicesBenchmarksSection({ anchorId = 'benchmarks' }: Copy) {
           <div className="p-8 rounded-none bg-[#0d0d0d] border border-white/10">
             <span className="font-mono text-2xl font-bold text-amber-400 block mb-3">01</span>
             <h3 className="font-display text-xl sm:text-2xl font-bold text-white mb-2 uppercase">{t('Beton SNI K-350', 'SNI K-350 Concrete')}</h3>
-            <p className="text-xs text-neutral-400 leading-relaxed font-light font-sans">
+            <p className="text-sm text-neutral-400 leading-relaxed font-sans">
               {t(
                 'Setiap truk ReadyMix diuji slump sebelum dicor. Pembesian ganda dirancang tahan gempa.',
                 'Every ReadyMix truck is slump-tested before pouring. Double rebar cages are designed for seismic loads.'
@@ -265,7 +264,7 @@ export function ServicesBenchmarksSection({ anchorId = 'benchmarks' }: Copy) {
           <div className="p-8 rounded-none bg-[#0d0d0d] border border-white/10">
             <span className="font-mono text-2xl font-bold text-amber-400 block mb-3">02</span>
             <h3 className="font-display text-xl sm:text-2xl font-bold text-white mb-2 uppercase">{t('Siku 90° dengan Laser', 'Laser-Set 90° Corners')}</h3>
-            <p className="text-xs text-neutral-400 leading-relaxed font-light font-sans">
+            <p className="text-sm text-neutral-400 leading-relaxed font-sans">
               {t(
                 'Pertemuan dinding dicek dengan laser digital supaya benar-benar siku. Deviasi nat marmer di bawah 1 mm.',
                 'Wall junctions are checked with a digital laser for true right angles. Marble joint deviation stays under 1 mm.'
@@ -275,7 +274,7 @@ export function ServicesBenchmarksSection({ anchorId = 'benchmarks' }: Copy) {
           <div className="p-8 rounded-none bg-[#0d0d0d] border border-white/10">
             <span className="font-mono text-2xl font-bold text-amber-400 block mb-3">03</span>
             <h3 className="font-display text-xl sm:text-2xl font-bold text-white mb-2 uppercase">{t('Garansi Retensi 100 Hari', '100-Day Retention Warranty')}</h3>
-            <p className="text-xs text-neutral-400 leading-relaxed font-light font-sans">
+            <p className="text-sm text-neutral-400 leading-relaxed font-sans">
               {t(
                 'Masa retensi tertulis di SPK, ditambah inspeksi dua kali setahun setelah bangunan Anda tempati.',
                 'The retention period is written into the SPK, with inspections twice a year after you move in.'
@@ -355,14 +354,14 @@ export function ServicesCtaSection({ anchorId = 'cta' }: Copy) {
         <div className="flex flex-wrap items-center justify-center gap-4">
           <Link
             href="/contact"
-            className="group px-8 py-4 rounded-none bg-white text-black hover:bg-amber-400 font-mono text-xs font-bold uppercase tracking-widest transition-all duration-300 ease-expo flex items-center gap-2 min-h-[44px]"
+            className="group px-8 py-4 rounded-none bg-white text-black hover:bg-amber-400 font-mono text-sm font-bold uppercase tracking-widest transition-all duration-300 ease-expo flex items-center gap-2 min-h-[44px]"
           >
             <span>{t('Konsultasi Proyek', 'Consult Project')}</span>
             <LuArrowUpRight className="w-4 h-4 transition-transform duration-300 ease-expo group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </Link>
           <Link
             href="/projects"
-            className="px-8 py-4 rounded-none border border-white/20 hover:border-white text-white font-mono text-xs uppercase tracking-widest transition-colors min-h-[44px]"
+            className="px-8 py-4 rounded-none border border-white/20 hover:border-white text-white font-mono text-sm uppercase tracking-widest transition-colors min-h-[44px]"
           >
             {t('Lihat Portofolio', 'View Portfolio')}
           </Link>

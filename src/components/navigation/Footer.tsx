@@ -12,9 +12,9 @@ export default function Footer() {
 
   return (
     <footer className="py-12 bg-[#050505] text-neutral-400 border-t border-white/[0.08] w-full">
-      <div className="w-full px-6 sm:px-10 md:px-16 lg:px-20 max-w-frame mx-auto flex flex-col lg:flex-row justify-between items-center gap-6 font-mono text-[11px]">
+      <div className="w-full px-6 sm:px-10 md:px-16 lg:px-20 max-w-frame mx-auto flex flex-col lg:flex-row justify-between items-center gap-6 font-mono text-xs">
         <div className="flex flex-col sm:flex-row items-center gap-3.5 text-center sm:text-left">
-          <Link href="/" className="flex items-center gap-2.5 group">
+          <Link href="/" className="flex min-h-11 items-center gap-2.5 group">
             <ModernWwLogo variant="mark" size="sm" />
             <span className="font-display font-bold text-white tracking-widest text-sm group-hover:text-amber-400 transition-colors">
               WONDERFUL WORKS
@@ -26,12 +26,12 @@ export default function Footer() {
           </span>
         </div>
 
-        <nav aria-label={t('Navigasi footer', 'Footer navigation')} className="flex flex-wrap lg:flex-nowrap lg:shrink-0 items-center justify-center gap-6 text-neutral-400 font-mono text-[11px] uppercase tracking-wider">
-          <Link href="/" className="hover:text-white transition-colors">{t('Beranda', 'Home')}</Link>
-          <Link href="/about" className="hover:text-white transition-colors">{t('Tentang Kami', 'About Us')}</Link>
-          <Link href="/services" className="hover:text-white transition-colors">{t('Layanan', 'Services')}</Link>
-          <Link href="/projects" className="hover:text-white transition-colors">{t('Proyek', 'Projects')}</Link>
-          <Link href="/contact" className="hover:text-white transition-colors">{t('Kontak', 'Contact')}</Link>
+        <nav aria-label={t('Navigasi footer', 'Footer navigation')} className="flex flex-wrap lg:flex-nowrap lg:shrink-0 items-center justify-center gap-x-6 text-neutral-400 font-mono text-xs uppercase tracking-wider">
+          <Link href="/" className="inline-flex min-h-11 items-center hover:text-white transition-colors">{t('Beranda', 'Home')}</Link>
+          <Link href="/about" className="inline-flex min-h-11 items-center hover:text-white transition-colors">{t('Tentang Kami', 'About Us')}</Link>
+          <Link href="/services" className="inline-flex min-h-11 items-center hover:text-white transition-colors">{t('Layanan', 'Services')}</Link>
+          <Link href="/projects" className="inline-flex min-h-11 items-center hover:text-white transition-colors">{t('Proyek', 'Projects')}</Link>
+          <Link href="/contact" className="inline-flex min-h-11 items-center hover:text-white transition-colors">{t('Kontak', 'Contact')}</Link>
         </nav>
 
         <div className="text-center lg:text-right text-neutral-400">

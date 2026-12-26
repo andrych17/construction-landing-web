@@ -98,12 +98,12 @@ export function ContactStudioSection({ anchorId = 'contact', titleId, titleEn, l
                 <h2 className="font-mono text-xs font-bold text-neutral-400 uppercase tracking-[0.25em] mb-4">
                   {t('KONSULTASI & TANYA JAWAB', 'FOR INQUIRIES')}
                 </h2>
-                <div className="space-y-4 font-sans text-sm sm:text-base">
+                <div className="space-y-1 font-sans text-base">
                   <div>
                     {contact.email ? (
                       <a
                         href={`mailto:${contact.email}`}
-                        className="text-white hover:text-amber-400 transition-colors font-sans tracking-wide block break-all"
+                        className="text-white hover:text-amber-400 transition-colors font-sans tracking-wide flex min-h-11 items-center break-all"
                       >
                         {contact.email}
                       </a>
@@ -124,7 +124,7 @@ export function ContactStudioSection({ anchorId = 'contact', titleId, titleEn, l
                         )}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-white hover:text-amber-400 transition-colors font-mono tracking-wider block"
+                        className="text-white hover:text-amber-400 transition-colors font-mono tracking-wider flex min-h-11 items-center"
                       >
                         {contact.whatsappLabel}
                       </a>
@@ -139,7 +139,7 @@ export function ContactStudioSection({ anchorId = 'contact', titleId, titleEn, l
                       href={contact.instagram}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-amber-400 hover:text-white transition-colors font-mono text-sm tracking-wider inline-flex items-center gap-2"
+                      className="text-amber-400 hover:text-white transition-colors font-mono text-base tracking-wider inline-flex min-h-11 items-center gap-2"
                     >
                       <FaInstagram className="w-4 h-4" />
                       <span>{contact.instagramHandle}</span>
@@ -154,7 +154,7 @@ export function ContactStudioSection({ anchorId = 'contact', titleId, titleEn, l
                   <LuMapPin className="w-3.5 h-3.5 text-amber-400" />
                   <span>{t('KANTOR', 'OFFICE')}</span>
                 </h2>
-                <div className="text-neutral-300 font-sans text-xs sm:text-sm leading-relaxed space-y-1">
+                <div className="text-neutral-300 font-sans text-sm sm:text-base leading-relaxed space-y-1">
                   {contact.studio.lines.map((line, idx) => (
                     <p key={idx} className="text-neutral-300">{line}</p>
                   ))}
@@ -163,11 +163,11 @@ export function ContactStudioSection({ anchorId = 'contact', titleId, titleEn, l
             </div>
 
             {/* Interactive Quick Dispatch Form */}
-            <div className="p-8 rounded-none bg-[#0a0a0a] border border-white/10">
+            <div className="p-6 sm:p-8 rounded-none bg-[#0a0a0a] border border-white/10">
               <h3 className="font-display text-2xl font-bold text-white mb-2 uppercase tracking-tight">
                 {t(formCopy.titleId, formCopy.titleEn)}
               </h3>
-              <p className="text-xs text-neutral-400 mb-6 font-mono uppercase tracking-wide">
+              <p className="text-sm text-neutral-400 mb-6">
                 {t(formCopy.subtitleId, formCopy.subtitleEn)}
               </p>
 
@@ -176,7 +176,7 @@ export function ContactStudioSection({ anchorId = 'contact', titleId, titleEn, l
                   <div>
                     <label
                       htmlFor="f-name"
-                      className="block text-xs font-mono text-neutral-400 uppercase mb-1.5"
+                      className="block text-sm text-neutral-300 mb-1.5"
                     >
                       {t(formCopy.nameLabelId, formCopy.nameLabelEn)}
                     </label>
@@ -184,16 +184,17 @@ export function ContactStudioSection({ anchorId = 'contact', titleId, titleEn, l
                       type="text"
                       required
                       id="f-name"
+                      autoComplete="name"
                       placeholder={t(formCopy.namePlaceholderId, formCopy.namePlaceholderEn)}
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="w-full px-4 py-3 rounded-none bg-black border border-white/15 text-white font-sans text-sm focus:outline-none focus:border-amber-400 transition-colors"
+                      className="w-full px-4 py-3 rounded-none bg-black border border-white/15 text-white font-sans text-base focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-colors"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="f-phone"
-                      className="block text-xs font-mono text-neutral-400 uppercase mb-1.5"
+                      className="block text-sm text-neutral-300 mb-1.5"
                     >
                       {t(formCopy.phoneLabelId, formCopy.phoneLabelEn)}
                     </label>
@@ -201,10 +202,11 @@ export function ContactStudioSection({ anchorId = 'contact', titleId, titleEn, l
                       type="tel"
                       required
                       id="f-phone"
+                      autoComplete="tel"
                       placeholder={t(formCopy.phonePlaceholderId, formCopy.phonePlaceholderEn)}
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      className="w-full px-4 py-3 rounded-none bg-black border border-white/15 text-white font-sans text-sm focus:outline-none focus:border-amber-400 transition-colors"
+                      className="w-full px-4 py-3 rounded-none bg-black border border-white/15 text-white font-sans text-base focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-colors"
                     />
                   </div>
                 </div>
@@ -213,7 +215,7 @@ export function ContactStudioSection({ anchorId = 'contact', titleId, titleEn, l
                   <div>
                     <label
                       htmlFor="f-type"
-                      className="block text-xs font-mono text-neutral-400 uppercase mb-1.5"
+                      className="block text-sm text-neutral-300 mb-1.5"
                     >
                       {t(formCopy.projectTypeLabelId, formCopy.projectTypeLabelEn)}
                     </label>
@@ -221,7 +223,7 @@ export function ContactStudioSection({ anchorId = 'contact', titleId, titleEn, l
                       id="f-type"
                       value={formData.type}
                       onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                      className="w-full px-4 py-3 rounded-none bg-black border border-white/15 text-white font-sans text-sm focus:outline-none focus:border-amber-400 transition-colors"
+                      className="w-full px-4 py-3 rounded-none bg-black border border-white/15 text-white font-sans text-base focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-colors"
                     >
                       {formCopy.projectTypeOptions.map((opt) => (
                         <option key={opt.id} value={opt.id}>
@@ -233,17 +235,18 @@ export function ContactStudioSection({ anchorId = 'contact', titleId, titleEn, l
                   <div>
                     <label
                       htmlFor="f-city"
-                      className="block text-xs font-mono text-neutral-400 uppercase mb-1.5"
+                      className="block text-sm text-neutral-300 mb-1.5"
                     >
                       {t(formCopy.cityLabelId, formCopy.cityLabelEn)}
                     </label>
                     <input
                       type="text"
                       id="f-city"
+                      autoComplete="address-level2"
                       placeholder={t(formCopy.cityPlaceholderId, formCopy.cityPlaceholderEn)}
                       value={formData.city}
                       onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                      className="w-full px-4 py-3 rounded-none bg-black border border-white/15 text-white font-sans text-sm focus:outline-none focus:border-amber-400 transition-colors"
+                      className="w-full px-4 py-3 rounded-none bg-black border border-white/15 text-white font-sans text-base focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-colors"
                     />
                   </div>
                 </div>
@@ -251,7 +254,7 @@ export function ContactStudioSection({ anchorId = 'contact', titleId, titleEn, l
                 <div>
                   <label
                     htmlFor="f-notes"
-                    className="block text-xs font-mono text-neutral-400 uppercase mb-1.5"
+                    className="block text-sm text-neutral-300 mb-1.5"
                   >
                     {t(formCopy.notesLabelId, formCopy.notesLabelEn)}
                   </label>
@@ -261,16 +264,16 @@ export function ContactStudioSection({ anchorId = 'contact', titleId, titleEn, l
                     placeholder={t(formCopy.notesPlaceholderId, formCopy.notesPlaceholderEn)}
                     value={formData.notes}
                     onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                    className="w-full px-4 py-3 rounded-none bg-black border border-white/15 text-white font-sans text-sm focus:outline-none focus:border-amber-400 transition-colors resize-none"
+                    className="w-full px-4 py-3 rounded-none bg-black border border-white/15 text-white font-sans text-base focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-colors resize-none"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-4 rounded-none bg-amber-400 text-black hover:bg-white font-mono text-xs font-bold uppercase tracking-widest transition-all duration-300 ease-expo flex items-center justify-center gap-2 cursor-pointer shadow-lg active:scale-[0.98] disabled:opacity-50"
+                  className="w-full py-4 rounded-none bg-amber-400 text-black hover:bg-white font-mono text-sm font-bold uppercase tracking-widest transition-all duration-300 ease-expo flex items-center justify-center gap-2 cursor-pointer shadow-lg active:scale-[0.98] disabled:opacity-50"
                 >
-                  <FaWhatsapp className="w-4 h-4" />
+                  <FaWhatsapp className="w-5 h-5 shrink-0" />
                   <span>
                     {isSubmitting
                       ? t(formCopy.submittingTextId, formCopy.submittingTextEn)
