@@ -28,7 +28,8 @@ function ShutterColumns({ lifted }: { lifted: boolean }) {
 
 // Logo di video sudah utuh sejak ±0.4s; sisanya hanya kilau cahaya. Bumper yang
 // menahan konten lebih dari ±2s merugikan kunjungan pertama, jadi cukup 1.6s.
-// Klip logo-intro.mp4 adalah potongan 2.4s tanpa audio dari logo.mp4 (2.7MB → 0.5MB).
+// Klip logo-intro-720.mp4 adalah potongan 2.4s tanpa audio dari logo.mp4 (2.7MB → 145KB). Cloudflare
+// menyimpan /videos/ 30 hari, jadi klip baru harus memakai nama file baru.
 const COUNT_MS = 900;
 const HOLD_MS = 100; // jeda singkat sebelum kolom terangkat
 const CURTAIN_MS = 450; // 6 kolom terangkat
@@ -130,7 +131,7 @@ export default function ArchitecturalPreloader() {
       >
         {!videoError ? (
           <video
-            src="/videos/logo-intro.mp4"
+            src="/videos/logo-intro-720.mp4"
             ref={videoRef}
             muted
             playsInline
