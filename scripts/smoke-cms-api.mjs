@@ -191,9 +191,10 @@ try {
 
     const stored = await request(url);
     assert.equal(stored.status, 200, `${asset.type} is not publicly readable.`);
-    assert.ok(Number(stored.headers.get('content-length')) > 0);
     assert.equal(stored.headers.get('content-type'), asset.type);
     const storedBytes = Buffer.from(await stored.arrayBuffer());
+    // Not the content-length header: Next.js drops it from streamed route responses.
+    assert.ok(storedBytes.length > 0, `${asset.type} came back empty.`);
     if (asset.type.startsWith('image/')) {
       assert.ok((await sharp(storedBytes).metadata()).width, `${asset.type} response is not a valid image.`);
     }

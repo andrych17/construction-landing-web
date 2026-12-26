@@ -59,28 +59,56 @@ body {
   }
 }
 
-/* Intro on the first visit: a ground line, the emblem growing up from it, then the name.
-   ArchitecturalPreloader lifts the curtain after INTRO_MS; keep the two in step. */
-@keyframes intro-ground {
-  from {
-    transform: scaleX(0);
-  }
-}
-
+/* Intro on the first visit: see EmblemScene in ArchitecturalPreloader, which lifts the curtain after
+   INTRO_MS; keep the two in step. Light, dust and camera run longer so nothing stops before the curtain. */
 @keyframes intro-grow {
   to {
     stroke-dashoffset: 0;
   }
 }
 
-@keyframes intro-name {
-  from {
-    transform: translateY(110%);
+@keyframes intro-sheen {
+  to {
+    transform: translateX(720px);
   }
 }
 
-.intro-ground {
-  animation: intro-ground 0.5s var(--ease-expo) both;
+@keyframes intro-light {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes intro-dust {
+  to {
+    transform: translate(-24px, -12px) scale(1.05);
+  }
+}
+
+@keyframes intro-camera {
+  from {
+    transform: scale(0.94);
+  }
+  to {
+    transform: scale(1.04);
+  }
+}
+
+.intro-studio {
+  background: radial-gradient(90% 80% at 50% 0%, #0d1117, #030303);
+}
+
+.intro-light {
+  background: radial-gradient(60vmax 60vmax at 0% 50%, rgb(255 190 105 / 0.6), rgb(190 115 45 / 0.2) 30%, transparent 70%);
+  animation: intro-light 1.3s ease-out 0.3s both;
+}
+
+.intro-dust {
+  animation: intro-dust 2.4s linear both;
+}
+
+.intro-emblem {
+  animation: intro-camera 2.4s ease-out both;
 }
 
 .intro-grow {
@@ -89,8 +117,14 @@ body {
   animation: intro-grow 0.75s cubic-bezier(0.45, 0, 0.2, 1) both;
 }
 
-.intro-name {
-  animation: intro-name 0.5s var(--ease-expo) 0.65s both;
+.intro-sheen {
+  animation: intro-sheen 0.85s cubic-bezier(0.4, 0, 0.4, 1) 0.65s both;
+}
+
+/* Drawn once and then only moved by the compositor, so they stay smooth while the page starts up. */
+.intro-dust,
+.intro-emblem {
+  will-change: transform;
 }
 
 /* Media hero turun perlahan dari zoom saat tirai kolom terangkat.

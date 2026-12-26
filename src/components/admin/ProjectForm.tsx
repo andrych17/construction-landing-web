@@ -112,7 +112,7 @@ export function ProjectForm({
 
       <div>
         <span className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">
-          Galeri Foto <span className="normal-case font-normal text-slate-400">(tampil di modal detail proyek)</span>
+          Galeri Foto <span className="normal-case font-normal text-slate-400">(tampil di halaman proyek)</span>
         </span>
         <GalleryDropzone value={data.gallery ?? []} onChange={(urls) => set('gallery', urls)} />
       </div>
