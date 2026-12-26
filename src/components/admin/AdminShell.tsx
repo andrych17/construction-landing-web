@@ -13,6 +13,7 @@ import {
   LuFileText,
   LuFilm,
   LuUsers,
+  LuInbox,
   LuExternalLink,
   LuLogOut,
   LuMenu,
@@ -66,6 +67,7 @@ export function AdminShell({ session, children }: AdminShellProps) {
       items: [
         { href: '/admin', label: 'Dashboard', icon: LuLayoutDashboard },
         { href: '/admin/projects', label: 'Portofolio Proyek', icon: LuFolderKanban },
+        { href: '/admin/inquiries', label: 'Pesan Masuk', icon: LuInbox },
       ],
     },
     {

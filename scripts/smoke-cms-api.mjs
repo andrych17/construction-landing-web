@@ -36,7 +36,7 @@ try {
 
   for (const page of [
     '/admin', '/admin/projects', '/admin/projects/new', '/admin/content',
-    '/admin/content/contact', '/admin/hero', '/admin/users',
+    '/admin/content/contact', '/admin/hero', '/admin/users', '/admin/inquiries',
   ]) {
     const response = await api(page);
     assert.equal(response.status, 200, `Admin page ${page} failed.`);
@@ -95,6 +95,21 @@ try {
   });
   assert.equal(updateProject.status, 200);
   assert.match((await updateProject.json()).title, /Updated$/);
+
+  const address = (title) => `/projects/${title.toLowerCase().replaceAll(' ', '-')}`;
+  const moved = await request(address(project.title), { redirect: 'manual' });
+  assert.equal(moved.status, 308, 'The address from before a title change must redirect.');
+  // Next.js repeats the same Location header on the first, uncached visit; browsers and nginx accept that.
+  const [location] = moved.headers.get('location').split(', ');
+  assert.equal(new URL(location, baseUrl).pathname, address(`${project.title} Updated`));
+  const setPublished = (published) => api(`/api/admin/projects/${projectId}`, {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: json({ published }),
+  });
+  assert.equal((await setPublished(false)).status, 200, 'The status button sends only `published`.');
+  assert.equal((await request(address(`${project.title} Updated`))).status, 404, 'A draft must not be public.');
+  assert.equal((await setPublished(true)).status, 200);
   assert.equal((await api(`/api/admin/projects/${projectId}`, { method: 'DELETE' })).status, 200);
   projectId = undefined;
 
@@ -123,6 +138,25 @@ try {
   for (const section of sections) {
     assert.equal((await api(`/api/admin/content/${section}`)).status, 200, `GET ${section} failed.`);
   }
+
+  const inquiryName = `CMS Smoke ${Date.now()}`;
+  const inquiry = await request('/api/inquiries', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: json({ name: inquiryName, phone: '081234567890', notes: 'x'.repeat(5000) }),
+  });
+  assert.equal(inquiry.status, 201);
+  assert.deepEqual(await inquiry.json(), { success: true });
+  assert.equal((await request('/api/inquiries')).status, 405, 'Contact form entries must not be public.');
+  const inbox = await (await api('/admin/inquiries')).text();
+  assert.ok(inbox.includes(inquiryName), 'The inbox must show a new entry.');
+  assert.ok(!inbox.includes('x'.repeat(2001)), 'Long notes must be cut.');
+  const anonymousInbox = await request('/admin/inquiries', { redirect: 'manual' });
+  assert.equal(anonymousInbox.status, 307, 'The inbox needs a login.');
+  const inquiryId = inbox.slice(0, inbox.lastIndexOf(inquiryName)).match(/c[a-z0-9]{24}(?!.*c[a-z0-9]{24})/s)?.[0];
+  assert.equal((await request(`/api/admin/inquiries/${inquiryId}`, { method: 'DELETE' })).status, 401);
+  assert.equal((await api(`/api/admin/inquiries/${inquiryId}`, { method: 'DELETE' })).status, 200);
+  assert.ok(!(await (await api('/admin/inquiries')).text()).includes(inquiryName), 'The entry must be gone.');
 
   const users = await api('/api/admin/users');
   assert.equal(users.status, 200, 'Admin account must have Superadmin access.');

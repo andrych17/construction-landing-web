@@ -253,6 +253,30 @@ export async function getProjects(): Promise<ProjectDetail[]> {
   }
 }
 
+/** The current address of a published project. Same order as getProjects, so equal titles get the same numbers. */
+export async function getProjectSlug(id: string): Promise<string | undefined> {
+  const rows = await db.project.findMany({
+    where: { published: true },
+    orderBy: [{ order: 'asc' }, { createdAt: 'asc' }],
+    select: { id: true, title: true },
+  });
+  return withSlugs(rows).find((row) => row.id === id)?.slug;
+}
+
+const OLD_SLUGS_KEY = 'projectOldSlugs';
+
+/** Remembers an address a project had before its title changed, so links to it keep working. */
+export async function keepOldSlug(slug: string, projectId: string): Promise<void> {
+  const value = { ...(await getSection<Record<string, string>>(OLD_SLUGS_KEY, {})), [slug]: projectId };
+  await db.siteContent.upsert({ where: { key: OLD_SLUGS_KEY }, create: { key: OLD_SLUGS_KEY, value }, update: { value } });
+}
+
+/** The current address of the published project that used to live at `slug`. */
+export async function findMovedSlug(slug: string): Promise<string | undefined> {
+  const id = (await getSection<Record<string, string>>(OLD_SLUGS_KEY, {}))[slug];
+  return id ? getProjectSlug(id) : undefined;
+}
+
 export type SiteData = {
   contact: Contact;
   rotatingDisciplines: RotatingDisciplines;

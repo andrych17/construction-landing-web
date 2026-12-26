@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 
+// Anyone can post here, so cut overlong input instead of storing it whole.
+const text = (value: unknown, max: number) => String(value).trim().slice(0, max);
+
 // Write only: entries hold names and phone numbers, so reading them must never be public.
 export async function POST(req: Request) {
   try {
@@ -13,11 +16,11 @@ export async function POST(req: Request) {
 
     await db.inquiry.create({
       data: {
-        name: String(name).trim(),
-        phone: String(phone).trim(),
-        projectType: String(projectType || 'Residential').trim(),
-        city: String(city || '').trim(),
-        notes: notes ? String(notes).trim() : null,
+        name: text(name, 120),
+        phone: text(phone, 40),
+        projectType: text(projectType || 'Residential', 60),
+        city: text(city || '', 120),
+        notes: notes ? text(notes, 2000) : null,
       },
     });
 

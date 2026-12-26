@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { ProjectStory } from '@/components/pages/project-story';
-import { getProjects } from '@/lib/content';
-import type { Locale } from '@/lib/locale';
+import { findMovedSlug, getProjects } from '@/lib/content';
+import { localePath, type Locale } from '@/lib/locale';
 import { absoluteUrl, BUSINESS_ID, JsonLd, openGraph, pageAlternates, pageUrl } from '@/lib/seo';
 
 type Props = { params: Promise<{ lang: string; slug: string }> };
@@ -13,7 +13,11 @@ export const generateStaticParams = () => [];
 async function load({ params }: Props) {
   const { lang, slug } = await params;
   const project = (await getProjects()).find((item) => item.slug === slug);
-  if (!project) notFound();
+  if (!project) {
+    const moved = await findMovedSlug(slug);
+    if (moved) permanentRedirect(localePath(lang as Locale, `/projects/${moved}`));
+    notFound();
+  }
   const en = lang === 'en';
   return {
     lang: lang as Locale,

@@ -4,6 +4,8 @@ import { db } from '@/lib/db';
 import { requireAdmin } from '@/lib/auth';
 import { handleApiError } from '@/lib/api-error';
 import { projectInputSchema } from '@/lib/project-schema';
+import { getProjectSlug, keepOldSlug } from '@/lib/content';
+import { slugify } from '@/lib/slug';
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -21,9 +23,13 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
   try {
     const session = await requireAdmin();
     const { id } = await params;
-    const data = projectInputSchema.parse(await request.json());
+    // Partial: the status button in the project list sends only `published`.
+    const data = projectInputSchema.partial().parse(await request.json());
+    const before = await db.project.findUnique({ where: { id }, select: { title: true } });
+    const oldSlug = before && ((await getProjectSlug(id)) ?? slugify(before.title));
 
     const project = await db.project.update({ where: { id }, data: { ...data, updatedBy: session.name } });
+    if (before && oldSlug && slugify(before.title) !== slugify(project.title)) await keepOldSlug(oldSlug, id);
 
     revalidatePath('/', 'layout');
     return NextResponse.json(project);
