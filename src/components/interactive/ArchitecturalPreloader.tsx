@@ -26,16 +26,37 @@ function ShutterColumns({ lifted }: { lifted: boolean }) {
   );
 }
 
-// Logo di video sudah utuh sejak ±0.4s; sisanya hanya kilau cahaya. Bumper yang
-// menahan konten lebih dari ±2s merugikan kunjungan pertama, jadi cukup 1.6s.
-// Klip logo-intro-720.mp4 adalah potongan 2.4s tanpa audio dari logo.mp4 (2.7MB → 145KB). Cloudflare
-// menyimpan /videos/ 30 hari, jadi klip baru harus memakai nama file baru.
-const COUNT_MS = 900;
-const HOLD_MS = 100; // jeda singkat sebelum kolom terangkat
+// The intro is CSS and inline SVG, so it starts with the first paint, before any script has loaded.
+// Holding the page back longer than about 1.5 s hurts a first visit.
+const INTRO_MS = 1250; // the last .intro-* animation in globals.css ends at 1.15 s
 const CURTAIN_MS = 450; // 6 kolom terangkat
 const SKIP_EVENTS = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
 
 const STORAGE_KEY = 'ww_preloaded';
+
+// The left half of the emblem as lines that start at the ground; the right half is mirrored.
+// They only mask the official artwork, so they are wider than its lines and need not match exactly.
+const GROWTH_LINES = [
+  { d: 'M116 520V205C116 172 145 152 192 146', delay: 150 },
+  { d: 'M165 505H125C95 490 67 462 67 430V70C67 40 35 8 -8 2', delay: 250 },
+  { d: 'M225 508C205 498 166 475 166 440V88C166 66 200 50 238 26', delay: 350 },
+];
+
+function GrowingEmblem() {
+  const lines = GROWTH_LINES.map(({ d, delay }) => (
+    <path key={d} d={d} pathLength={1} className="intro-grow" style={{ animationDelay: `${delay}ms` }} />
+  ));
+  return (
+    <WwLogoMark mask="url(#ww-growth)" className="h-44 w-auto text-white lg:h-72">
+      <mask id="ww-growth" maskUnits="userSpaceOnUse" x="0" y="0" width="378" height="512">
+        <g stroke="#fff" strokeWidth="48">
+          {lines}
+          <g transform="matrix(-1 0 0 1 378 0)">{lines}</g>
+        </g>
+      </mask>
+    </WwLogoMark>
+  );
+}
 
 // Melepas jeda animasi masuk hero (lihat html[data-curtain] di globals.css).
 const releaseCurtain = () => delete document.documentElement.dataset.curtain;
@@ -53,18 +74,8 @@ export default function ArchitecturalPreloader() {
   const isNotHome = barePath(usePathname()) !== '/';
   const [isDone, setIsDone] = useState(false);
   const [unmounted, setUnmounted] = useState(false);
-  const [videoError, setVideoError] = useState(false);
   const skipped = useSyncExternalStore(noopSubscribe, readSkipped, serverSkipped);
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  // Video sengaja tanpa autoPlay dan preload="none": elemen ini ikut ter-render
-  // di HTML server untuk semua kunjungan, dan autoPlay membuat browser
-  // mengunduhnya bahkan saat preloader disembunyikan CSS (sesi yang sudah
-  // pernah melihatnya). Baca DOM langsung, bukan `skipped`, karena render
-  // hidrasi pertama selalu memakai snapshot server (false).
-  useEffect(() => {
-    if (!readSkipped() && !isNotHome) videoRef.current?.play().catch(() => setVideoError(true));
-  }, [isNotHome]);
+  const introRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (skipped || isNotHome) {
@@ -76,13 +87,6 @@ export default function ArchitecturalPreloader() {
 
     const markComplete = () => {
       setUnmounted(true);
-      if (videoRef.current) {
-        try {
-          videoRef.current.pause();
-          videoRef.current.src = '';
-          videoRef.current.load();
-        } catch {}
-      }
       try {
         sessionStorage.setItem(STORAGE_KEY, '1');
         document.documentElement.classList.add('ww-preloaded');
@@ -100,7 +104,9 @@ export default function ArchitecturalPreloader() {
     };
 
     SKIP_EVENTS.forEach((ev) => window.addEventListener(ev, lift, { passive: true }));
-    timer = setTimeout(lift, COUNT_MS + HOLD_MS);
+    // Wait only for what is left: on a slow phone the drawing is already done when React starts.
+    const played = Number(introRef.current?.getAnimations({ subtree: true })[0]?.currentTime ?? 0);
+    timer = setTimeout(lift, Math.max(0, INTRO_MS - played));
 
     return () => {
       SKIP_EVENTS.forEach((ev) => window.removeEventListener(ev, lift));
@@ -123,27 +129,18 @@ export default function ArchitecturalPreloader() {
       {/* Kolom struktural yang sama dengan transisi antar-halaman: terangkat bertahap. */}
       <ShutterColumns lifted={isDone} />
 
-      {/* Fullscreen Video Bumper Solid Tanpa Garis atau Celah */}
       <div
-        className={`absolute inset-0 bg-[#030303] flex items-center justify-center overflow-hidden transition-opacity duration-[350ms] ease-expo ${
+        ref={introRef}
+        aria-hidden="true"
+        className={`absolute inset-0 flex flex-col items-center justify-center transition-opacity duration-300 ease-expo ${
           isDone ? 'opacity-0' : ''
         }`}
       >
-        {!videoError ? (
-          <video
-            src="/videos/logo-intro-720.mp4"
-            ref={videoRef}
-            muted
-            playsInline
-            preload="none"
-            className="w-full h-full object-cover object-center bg-[#030303]"
-            onError={() => setVideoError(true)}
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center bg-[#030303]">
-            <WwLogoMark className="w-24 h-24 text-white/90 logo-wipe" />
-          </div>
-        )}
+        <GrowingEmblem />
+        <span className="intro-ground h-0.5 w-64 bg-amber-400 lg:w-[26rem]" />
+        <span className="mt-6 overflow-hidden font-display text-xl font-bold tracking-[0.15em] text-white lg:mt-8 lg:text-3xl">
+          <span className="intro-name block">WONDERFUL WORKS</span>
+        </span>
       </div>
     </div>
   );

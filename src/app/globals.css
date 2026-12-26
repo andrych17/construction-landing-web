@@ -59,22 +59,38 @@ body {
   }
 }
 
-/* Logo intro: emblem tersingkap dari bawah ke atas.
-   Pola gerak yang sama dengan media-wipe pada gambar proyek, supaya bahasa
-   geraknya satu sistem. Menganimasikan SVG inline — tidak ada file video. */
-@keyframes logo-wipe {
+/* Intro on the first visit: a ground line, the emblem growing up from it, then the name.
+   ArchitecturalPreloader lifts the curtain after INTRO_MS; keep the two in step. */
+@keyframes intro-ground {
   from {
-    clip-path: inset(100% 0 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
+    transform: scaleX(0);
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .logo-wipe {
-    animation: logo-wipe 1s var(--ease-expo) both;
+@keyframes intro-grow {
+  to {
+    stroke-dashoffset: 0;
   }
+}
+
+@keyframes intro-name {
+  from {
+    transform: translateY(110%);
+  }
+}
+
+.intro-ground {
+  animation: intro-ground 0.5s var(--ease-expo) both;
+}
+
+.intro-grow {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+  animation: intro-grow 0.75s cubic-bezier(0.45, 0, 0.2, 1) both;
+}
+
+.intro-name {
+  animation: intro-name 0.5s var(--ease-expo) 0.65s both;
 }
 
 /* Media hero turun perlahan dari zoom saat tirai kolom terangkat.
@@ -331,4 +347,11 @@ body {
 /* Zero-flash preloader hide when already preloaded or excluded */
 html.ww-preloaded #ww-architectural-preloader {
   display: none !important;
+}
+
+/* Without scripts nothing would ever lift the curtain. */
+@media (scripting: none) {
+  #ww-architectural-preloader {
+    display: none;
+  }
 }
